@@ -73,7 +73,7 @@ function amanece(g){
  if(cura)g.caldo=false;
  mata(g,sel.albino,'chuchos');
  if(sel.chupito!=null){g.chupito=false;mata(g,sel.chupito,'chupito')}
- g.fase='news';g.luego='dia';cuenta(g,true);
+ g.papeletas=null;g.fase='news';g.luego='dia';cuenta(g,true);
 }
 function gana(g){
  const a=vivos(),w=a.filter(esMalo),v=a.filter(i=>!esMalo(i)),alb=w.some(i=>g.pl[i].role==='albino'),nor=w.filter(i=>g.pl[i].role==='lobo');
@@ -95,6 +95,13 @@ function sigue(g){
  debate(g);
 }
 const debate=g=>{g.fase='debate';g.votos={};g.t={left:Math.min(300,Math.max(120,Math.round(vivos().length/3)*60)),end:0}};
-const votar=g=>{g.fase='voto';g.votos={};g.t={left:30,end:0}};
-function lider(g){const e=Object.entries(g.votos).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);if(!e.length)return{};return e[1]&&e[1][1]===e[0][1]?{empate:e.filter(x=>x[1]===e[0][1]).map(x=>+x[0])}:{i:+e[0][0]}}
+const votar=(g,cand)=>{g.fase='voto';g.votos={};g.cand=Array.isArray(cand)?cand:null;g.vn=(g.vn||0)+1;g.papeletas=null;g.t={left:30,end:0}};
+const claveVoto=g=>S.ronda+'-'+g.vn;
+/* Quién ha votado a quién desde su móvil, ya con los números de cada uno */
+function papeletas(g){
+ if(!g.net)return[];const k=claveVoto(g),de=id=>g.pl.findIndex(p=>p.id===id);
+ return RED.gente.filter(p=>p.vk===k&&p.voto).map(p=>({de:de(p.id),a:de(p.voto)})).filter(x=>x.de>=0&&x.a>=0&&x.de!==x.a&&g.pl[x.de].alive&&g.pl[x.a].alive&&(!g.cand||g.cand.includes(x.a)));
+}
+function recuento(g){const t={...g.votos};papeletas(g).forEach(x=>t[x.a]=(t[x.a]||0)+(g.alc===x.de?2:1));return t}
+function lider(g){const e=Object.entries(recuento(g)).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);if(!e.length)return{};return e[1]&&e[1][1]===e[0][1]?{empate:e.filter(x=>x[1]===e[0][1]).map(x=>+x[0])}:{i:+e[0][0]}}
 
