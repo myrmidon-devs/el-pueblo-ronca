@@ -12,7 +12,7 @@ function naipe(f,nombre){
  const t=Math.min(l.length>1?44:54,700/Math.max(...l.map(x=>x.length))),e=EQ(f);
  return`<svg viewBox="0 0 474 714" class="naipe" role="img" aria-label="${nombre}. ${e[1]}">${im(f,413,504,30,46)}${im('marco-'+e[0],474,714)}<g text-anchor="middle" fill="#3a1c1a" font-family="Young Serif,serif" font-size="${t}">${l.map((x,i)=>`<text x="237" y="${l.length>1?612+i*45:638}">${x}</text>`).join('')}</g></svg>`;
 }
-const mini=r=>lam('120 50 200 200',im(r,413,504),'','xMidYMid slice');
+const mini=r=>lam('65 85 270 270',im(r,413,504),'','xMidYMid slice');
 /* Vecinos: una hoja con 24 personajes y, debajo, sus fantasmas */
 const VECINOS=['Labriego','Hortelana','Farolera','Panadero','La yaya','El maletas','Gallinero','Pescador','Florista','Mochilero','Barrendera','El abuelo','Jardinero','Aviadora','La del gato','El galán','Caperuza','El del pan','La frutera','Pastelero','Pastora','Punki','Cartera','Músico'];
 const NV=VECINOS.length,hoja=im('vecinos',56*NV,136);
