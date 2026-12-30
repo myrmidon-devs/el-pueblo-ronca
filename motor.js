@@ -73,7 +73,7 @@ function amanece(g){
  if(cura)g.caldo=false;
  mata(g,sel.albino,'chuchos');
  if(sel.chupito!=null){g.chupito=false;mata(g,sel.chupito,'chupito')}
- g.fase='news';g.luego='dia';
+ g.fase='news';g.luego='dia';cuenta(g,true);
 }
 function gana(g){
  const a=vivos(),w=a.filter(esMalo),v=a.filter(i=>!esMalo(i)),alb=w.some(i=>g.pl[i].role==='albino'),nor=w.filter(i=>g.pl[i].role==='lobo');
