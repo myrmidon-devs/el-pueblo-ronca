@@ -30,7 +30,7 @@ python3 -m http.server 5173    # y abre http://localhost:5173
 
 ## Elegir personaje
 
-Al entrar en la plaza (o al apuntar un nombre, con un solo teléfono) cada persona elige entre 24 vecinos (`img/vecinos.png`, dibujados por `arte/gente.py`). Es solo el aspecto: el papel sale siempre al azar. No se repiten; si dos piden el mismo a la vez, uno recibe otro libre.
+Al entrar en la plaza (o al apuntar un nombre, con un solo teléfono) cada persona elige entre 24 vecinos (`img/vecinos.png`, dibujados por `arte/vecinos.py`). Es solo el aspecto: el papel sale siempre al azar. No se repiten; si dos piden el mismo a la vez, uno recibe otro libre.
 
 ## Partida en directo
 
