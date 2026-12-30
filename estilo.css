@@ -18,7 +18,7 @@ h1{font-size:clamp(46px,14vw,68px)}h2{font-size:32px}h3{font-size:22px}p{margin:
 .st{animation:titila 3s infinite}.nube{animation:nube 40s linear infinite alternate}
 .humo circle{animation:humo 3.5s infinite}.humo circle:nth-child(2){animation-delay:.5s}.humo circle:nth-child(3){animation-delay:1s}
 .mece{animation:mece 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 60%;translate:0}
-.asoma{animation:asoma 6s ease-in-out infinite}.parp{animation:parp 4.5s infinite;transform-box:fill-box;transform-origin:center}.zz{animation:zz 3s ease-in-out infinite}.band{animation:band 1.6s ease-in-out infinite alternate;transform-origin:132px 10px}
+.asoma{animation:asoma 5s ease-in-out infinite}.pesta{opacity:0;animation:pesta 5.5s infinite}.luz{animation:luz 4s ease-in-out infinite}.villa image{image-rendering:auto}.parp{animation:parp 4.5s infinite;transform-box:fill-box;transform-origin:center}.zz{animation:zz 3s ease-in-out infinite}.band{animation:band 1.6s ease-in-out infinite alternate;transform-origin:132px 10px}
 
 #app{min-height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column}
 main{flex:1;padding:8px 16px 28px;display:grid;gap:16px;align-content:start}
@@ -57,7 +57,8 @@ input::placeholder{color:#76695a}
 #app:has(.port){height:100%}
 .port{padding:0;gap:0;display:flex;flex-direction:column;min-height:0}
 .port .esce{position:relative;flex:1 1 0;min-height:170px;display:flex;align-items:flex-end;overflow:hidden;container-type:size}
-.port .esce svg{overflow:visible;width:100%;height:100%;max-height:min(98vw,546px)}
+.port .esce svg{width:100%;height:100%;max-height:min(100vw,560px);-webkit-mask-image:linear-gradient(#0000,#000 5%);mask-image:linear-gradient(#0000,#000 5%)}
+.port .esce::after{content:"";position:absolute;inset:auto 0 0;height:34px;background:linear-gradient(#181f3c00,#181f3c)}
 .port h1{position:absolute;left:16px;top:clamp(6px,2vh,18px);z-index:1;max-width:5.2em;font-size:clamp(28px,min(14vw,11.5cqh),64px);text-shadow:0 4px 0 #0a0f26}
 .port>section{flex:none;background:#181f3c;margin-top:-2px;padding:2px 14px 12px;position:relative;display:grid;gap:12px}
 .dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -149,7 +150,7 @@ summary{cursor:pointer;font-weight:900;min-height:48px;display:flex;align-items:
 .album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.album button{padding:0;background:none}.album svg{width:100%;height:auto}
 #aviso{position:fixed;left:16px;right:16px;bottom:100px;z-index:30;display:grid;justify-items:center;pointer-events:none}#aviso p{background:#1b2036;color:#fff3d6;border:3px solid #fff3d6;border-radius:16px;padding:10px 18px;font-weight:900;animation:pop .2s}
 @keyframes titila{50%{opacity:.25}}@keyframes nube{to{transform:translateX(70px)}}@keyframes humo{from{transform:translateY(12px);opacity:0}40%{opacity:1}to{transform:translateY(-14px);opacity:0}}
-@keyframes mece{from{rotate:-4deg}to{rotate:5deg}}@keyframes asoma{0%,100%{transform:translateY(26px)}40%,75%{transform:none}}@keyframes parp{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}@keyframes zz{50%{transform:translate(-6px,-8px)}}@keyframes band{to{transform:skewY(8deg)}}
+@keyframes mece{from{rotate:-4deg}to{rotate:5deg}}@keyframes asoma{0%,100%{transform:translateY(10px)}50%{transform:none}}@keyframes pesta{0%,95%,100%{opacity:0}96%,98.500%{opacity:1}}@keyframes luz{0%,100%{opacity:.5}30%{opacity:1}45%{opacity:.7}70%{opacity:.95}}@keyframes parp{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}@keyframes zz{50%{transform:translate(-14px,-18px)}}@keyframes band{to{transform:skewY(8deg)}}
 @keyframes respira{to{transform:translateY(2px)}}@keyframes sube{from{transform:translateY(18px);opacity:0}}@keyframes pop{from{transform:scale(.6)}}@keyframes llega{from{transform:translate(-120px,0) rotate(-14deg);opacity:0}}
 @keyframes late{to{transform:scale(1.07)}}@keyframes solapa{to{transform:rotateX(180deg);opacity:0}}@keyframes rompe{to{transform:scale(1.7) rotate(30deg);opacity:0}}@keyframes hoja{from{opacity:1}to{opacity:1;transform:translateY(-34%) scale(1.06)}}
 @keyframes vuela{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:translateY(-60px) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.8)}}
@@ -157,7 +158,7 @@ summary{cursor:pointer;font-weight:900;min-height:48px;display:flex;align-items:
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #dev button:disabled{opacity:.45}
 .top b,.codigo,.placa b,.modo b{font-variant-numeric:lining-nums}
-@container (max-height:430px){.zz{display:none}}
+@container (max-height:430px){.zz{display:none}}@container (max-height:370px){.port h1{max-width:none;white-space:nowrap;font-size:min(6.8vw,30px)}}
 #dev:not(:empty)~#capa .full{padding-top:116px}
 .sobre .hoja{background:repeating-linear-gradient(transparent 0 19px,#d8c08c 19px 22px) 0 26px/62% 60% no-repeat content-box,url(img/lacre.png) right 14px bottom 12px/46px no-repeat,var(--pap);padding:0 0 0 22px;image-rendering:pixelated;box-shadow:0 5px 0 #0003}
 
