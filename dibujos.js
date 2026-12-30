@@ -13,8 +13,9 @@ function naipe(f,nombre){
  return`<svg viewBox="0 0 474 714" class="naipe" role="img" aria-label="${nombre}. ${e[1]}">${im(f,413,504,30,46)}${im('marco-'+e[0],474,714)}<g text-anchor="middle" fill="#3a1c1a" font-family="Young Serif,serif" font-size="${t}">${l.map((x,i)=>`<text x="237" y="${l.length>1?612+i*45:638}">${x}</text>`).join('')}</g></svg>`;
 }
 const mini=r=>lam('120 50 200 200',im(r,413,504),'','xMidYMid slice');
-/* Vecinos: una hoja con 19 personajes y, debajo, sus fantasmas */
-const NV=19,hoja=im('vecinos',56*NV,136);
+/* Vecinos: una hoja con 24 personajes y, debajo, sus fantasmas */
+const VECINOS=['Labriego','Hortelana','Farolera','Panadero','La yaya','El maletas','Gallinero','Pescador','Florista','Mochilero','Barrendera','El abuelo','Jardinero','Aviadora','La del gato','El galán','Caperuza','El del pan','La frutera','Pastelero','Pastora','Punki','Cartera','Músico'];
+const NV=VECINOS.length,hoja=im('vecinos',56*NV,136);
 const av=(i,m)=>lam(`${i%NV*56} ${m?68:0} 56 68`,hoja);
 const vecino=(i,m)=>lam(`${i%NV*56} ${m?68:0} 56 68`,`<ellipse cx="${i%NV*56+28}" cy="${(m?68:0)+63.5}" rx="14" ry="3.500" fill="#0a0d20" opacity=".45"/>`+hoja);
 const CORAZON=lam('0 0 32 30',im('corazon',32,30)).replace('<svg','<svg class="cor"');

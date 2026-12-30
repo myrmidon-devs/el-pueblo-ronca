@@ -124,6 +124,7 @@ class Lienzo:
 
     def mezcla(s, m, c, a):
         m = m & (s.a[..., 3] > 0)
+        c = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) if isinstance(c, str) else c
         s.a[m, :3] = (s.a[m, :3] * (1 - a) + np.array(c) * a).astype(np.uint8)
 
     def filo(s, c, f=.6):

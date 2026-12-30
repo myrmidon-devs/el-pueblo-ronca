@@ -28,6 +28,10 @@ python3 -m http.server 5173    # y abre http://localhost:5173
 | `letras` | Young Serif y Figtree, con su licencia OFL |
 | `android` | Generador y comprobador de la APK |
 
+## Elegir personaje
+
+Al entrar en la plaza (o al apuntar un nombre, con un solo teléfono) cada persona elige entre 24 vecinos (`img/vecinos.png`, dibujados por `arte/gente.py`). Es solo el aspecto: el papel sale siempre al azar. No se repiten; si dos piden el mismo a la vez, uno recibe otro libre.
+
 ## Partida en directo
 
 Los mensajes pasan por un servidor MQTT público y gratuito, cifrados con una clave que sale del código. Cada móvil guarda una copia de la partida y se pone al día si pierde mensajes. No hay garantía de servicio: para depender menos de terceros, cambia `SERVIDORES` en `mqtt.js` por uno propio.

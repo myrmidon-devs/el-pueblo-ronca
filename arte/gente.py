@@ -68,6 +68,11 @@ def cuerpo(L, d):
         L.pinta(m, falda, tex=.3)
         for x in (22, 27, 32):
             L.mezcla(L.lin([(x + 1, 49), (x - (28 - x) * .25, 59)], .9) & m, (20, 10, 40), .28)
+        if L.prof:
+            if d.get('lunares'):
+                for x, y in ((20, 52), (24, 50), (24.6, 55), (29, 52.6), (33, 50.4), (34, 55.4), (37, 53)):
+                    L.plano(L.eli(x, y, .9, .9) & m, d['lunares'])
+            L.plano((L.cur([(15, 55.4), (19, 57.4), (28, 58.8), (36, 58), (40, 55.6), (40, 57), (36, 59.4), (28, 60.2), (19, 58.8), (15, 57)])) & m, d.get('puntilla', rampa(falda)[3]))
     # tronco
     t = L.cur([(20.5 - g, 35), (28, 32.5), (36 + g, 35), (36.5 + g, 43), (35.5 + g, 50), (28, 51.5), (20 - g, 50), (19.5 - g, 42)])
     L.pinta(t, ropa)
@@ -87,10 +92,30 @@ def cuerpo(L, d):
             L.mezcla(L.rec(16, y, 26, 1) & t, d['cuadros'], .55)
         for x in (22, 26, 30, 34):
             L.mezcla(L.rec(x, 32, 1, 20) & t, d['cuadros'], .55)
+    if L.prof:
+        lado = t & L.rec(14, 32, 13, 20)
+        if d.get('rayas'):                                    # jersey de rayas
+            for y in range(37, 47, 3):
+                L.mezcla(L.rec(16, y, 26, 1.4) & t, d['rayas'], .85)
+        if d.get('bolsillo'):
+            L.pinta(L.cur([(21.4, 42.4), (25.6, 42.8), (25.4, 46.4), (21.6, 46)]), ropa, base=3, vol=.4)
+            L.plano(L.lin([(21.6, 43.4), (25.4, 43.7)], .5), rampa(ropa)[0])
+        if d.get('bordado'):                                  # cenefa en el bajo de la prenda
+            for x in range(20, 27, 2):
+                L.plano(L.pol([(x, 45.6), (x + 1, 44.6), (x + 2, 45.6), (x + 1, 46.6)]) & lado, d['bordado'])
+        if d.get('medalla'):
+            L.plano(L.pol([(23, 38), (25.4, 38), (24.2, 41)]), '#d8404c'), L.pinta(L.eli(24.2, 41.8, 1.5, 1.5), '#f6c23e', vol=1.4)
+        if d.get('pajarita'):
+            L.pinta(L.pol([(31, 34.6), (27.6, 33), (27.8, 37)]), d['pajarita']), L.pinta(L.pol([(31, 34.6), (34.6, 33), (34.4, 37)]), d['pajarita'], base=1), L.px(30.4, 34, rampa(d['pajarita'])[3], 1.2, 1.4)
+        if d.get('lazo'):
+            L.plano(L.lin([(29.6, 34), (30.4, 39)], 1) | L.lin([(32, 34), (31.6, 40)], 1), d['lazo'])
     if 'delantal' in d:
         dm = L.cur([(24.5, 38), (34, 38), (36, 47), (37, 57), (31, 58.5), (24, 57.5), (23.5, 47)])
         L.pinta(dm, d['delantal'], vol=.8)
-        L.px(26, 50, rampa(d['delantal'])[1], 6, 1)
+        L.pinta(L.cur([(26.4, 47), (32.6, 47), (32.4, 51.6), (26.6, 51.6)]), d['delantal'], vol=.4, base=3 if L.prof else 2) if L.prof else L.px(26, 50, rampa(d['delantal'])[1], 6, 1)
+        if L.prof:
+            for x in range(24, 37, 2):
+                L.plano(L.eli(x, 57.6, .8, .7) & dm, '#ffffff')
     if 'tirantes' in d:
         for a, b in ((25, 26), (33, 32.5)):
             L.plano(L.lin([(a, 34), (b, 50)], 1.7) & t, d['tirantes'])
@@ -145,7 +170,7 @@ def cabeza(L, d, p):
 def ojos(L, d):
     c, o = d.get('ojos', '#231a2c'), d.get('mirada', 'normal')
     ce = d.get('ceja', '#3a2a20')
-    if o in ('normal', 'enfado') and L.prof:                  # ojo con blanco, iris, brillo y pestaña
+    if False:                  # ojo con blanco, iris, brillo y pestaña
         iris = d.get('iris', '#7a4a2c')
         for x, w in ((26.4, 4), (33, 3.6)):
             y = 22.4 if o == 'normal' else 23
@@ -167,7 +192,7 @@ def ojos(L, d):
         for x in (26.6, 33):
             L.px(x, 25, c, 3.4, 1)
             L.px(x + (0 if x < 30 else 2.4), 24, c, 1, 1)
-    if o == 'enfado' and not L.prof:
+    if o == 'enfado':
         for x in (27.4, 33.8):
             L.px(x, 23.4, c, 2, 3.4)
             L.px(x, 23.4, '#ffffff', 1, 1)
@@ -250,6 +275,11 @@ def pelo_delante(L, d):
         m = L.pol([(17.4, 28), (15.4, 22), (12.4, 20), (15.6, 17), (12.6, 12.4), (17.6, 12.4), (17, 6.4), (22.4, 9), (24.6, 3.6), (28.4, 7.6), (33, 3.4), (34.2, 8), (39.4, 7), (38.6, 11.6), (42, 13.6), (39.4, 17), (39, 21.4), (36.6, 16.8), (34, 20), (31.6, 16.4), (28, 20.6), (26, 17), (23.4, 21.4), (21.6, 24.4), (20.4, 28)])
     elif h == 'tupe':
         m = L.cur([(18, 26), (16, 18), (18.4, 11), (25, 6.6), (33, 3.4), (41, 6), (41.6, 11.4), (37.6, 14.6), (31, 14.4), (25.4, 16.6), (22, 20.4), (21, 26)])
+    elif h == 'cresta':
+        L.mezcla(L.cur([(19.6, 25), (18.4, 16), (24, 11), (34, 11), (38.4, 17), (34, 15.6), (26, 17), (22, 22)]), (60, 40, 60), .55)
+        for q in ([(17, 22), (22, 15), (9.6, 13.4)], [(18, 15), (25, 11), (13, 5)], [(22, 12), (30, 10), (21.6, 2.4)], [(27, 11), (35, 11), (32, 2.6)], [(32, 11.4), (38, 15), (41, 7)]):
+            L.pinta(L.pol(q), c, sig=1.6)
+        return
     elif h == 'raya':
         m = L.cur([(18, 28), (15.8, 19), (19, 10.6), (27, 7), (35.6, 9), (39.8, 15), (39.4, 21), (36.6, 17.4), (31, 14.6), (26, 18.6), (22.6, 21), (21, 28)])
     else:                                                     # flequillo: melena, coleta, trenza, mono
@@ -259,19 +289,36 @@ def pelo_delante(L, d):
 
 def sombrero(L, d):
     s, c = d.get('gorro'), d.get('gorro_c', '#7a5230')
+    P = getattr(L, 'prof', False)
     if L.prof and s:                                          # el sombrero da sombra a la frente
         L.mezcla(L.cur([(19, 15), (28, 14), (39, 15), (38.6, 21), (28, 20), (19.4, 22)]) & (L.a[..., 3] > 0), (50, 20, 60), .26)
     if s == 'boina':
         L.pinta(L.cur([(17, 17), (13.6, 12), (18, 6.4), (28, 5), (38.6, 8), (41.4, 13), (38.4, 16.6), (28, 14.6)]), c, sig=2.2)
         L.pinta(L.lin([(28, 5.4), (29.4, 2.4)], 1.5), c)
+        if P:
+            L.pinta(L.cur([(18.4, 15.4), (28, 13.4), (38.4, 15.2), (38.4, 17.4), (28, 15.4), (18.4, 17.6)]), c, base=1, vol=.4)
     if s == 'paja':
         L.pinta(L.cur([(10, 17), (18, 12.6), (30, 12), (42, 13.6), (46, 18), (38, 21), (26, 20), (15, 21.4)]), '#dcae5c', tex=.7)
         L.pinta(L.cur([(19, 15), (19.6, 7), (28, 4), (37, 7), (38, 15), (28, 17)]), '#e6bd6c', tex=.7)
+        if P:
+            for y in (6.4, 8.8, 11.2):
+                L.mezcla(L.lin([(20, y + 1), (28, y + 2.4), (37, y + 1)], .5), (150, 96, 40), .5)
+            for x in range(13, 45, 4):
+                L.mezcla(L.lin([(28 + (x - 28) * .7, 14), (x, 20)], .5) & (L.a[..., 3] > 0) & L.rec(9, 16, 40, 6), (150, 96, 40), .4)
         L.pinta(L.cur([(19, 12.4), (28, 14.4), (38, 12.4), (38.2, 15.6), (28, 17.6), (18.8, 15.6)]), c, vol=.5)
+        if P and d.get('adorno'):
+            for a in range(5):
+                L.pinta(L.eli(35 + 1.9 * math.cos(a * 1.257), 13.6 + 1.9 * math.sin(a * 1.257), 1.4, 1.4), d['adorno'])
+            L.pinta(L.eli(35, 13.6, 1.1, 1.1), '#ffd35c')
     if s == 'gorra':
         L.pinta(L.cur([(17.4, 17), (17, 9), (27, 4.8), (37, 8), (39.4, 16), (28, 14.6)]), c, sig=2.2)
         L.pinta(L.cur([(27, 13.4), (39, 13), (45, 17.4), (38, 18.4), (28, 16.8)]), c, base=1)
         L.px(26.6, 5, rampa(c)[4], 2, 1)
+        if P:
+            for q in ([(27.6, 5), (24, 14.6)], [(28.4, 5), (33, 13.6)]):
+                L.plano(L.lin(q, .6), rampa(c)[1])
+            if d.get('chapa'):
+                L.pinta(L.eli(34, 11.6, 2.3, 2.1), d['chapa'], vol=1.4)
     if s == 'panuelo':
         L.pinta(L.cur([(17, 26), (15.6, 17), (19, 9.6), (28, 6), (37, 9.6), (40, 18), (36, 15.4), (28, 14), (22.6, 18), (20.6, 25)]), c, sig=2.2)
         L.pinta(L.cur([(17, 24), (20, 25), (17, 32), (13, 31)]), c, base=1)
@@ -281,10 +328,28 @@ def sombrero(L, d):
         L.pinta(L.cur([(13, 15), (22, 12), (35, 12), (43, 15), (36, 18.4), (28, 18), (19, 18.4)]), c)
         L.pinta(L.cur([(19.4, 14), (18.4, 3.4), (28, 2.2), (38, 3.4), (37, 14), (28, 16)]), c, sig=2.4)
         L.pinta(L.cur([(19.2, 10.4), (28, 12.4), (37.2, 10.4), (37, 14), (28, 16), (19.4, 14)]), d.get('cinta', '#d8453a'), vol=.5)
+        if P and d.get('pluma'):
+            L.pinta(L.cur([(35.4, 13), (36, 6), (40, .6), (41.4, 5), (38.6, 11)]), d['pluma']), L.plano(L.lin([(36, 12.4), (39.8, 3)], .5), rampa(d['pluma'])[4])
     if s == 'lana':
         L.pinta(L.cur([(17.6, 15), (18.6, 7), (28, 3.4), (37.4, 7), (39, 15), (28, 13)]), c, tex=1.1)
         L.pinta(L.cur([(16.4, 13.6), (28, 11.4), (40, 13.6), (40.4, 18), (28, 16), (16.4, 18.4)]), '#efe2c4', tex=.9)
         L.pinta(L.eli(28, 2.8, 3, 2.7), '#efe2c4', tex=1)
+    if s == 'cocinero':
+        L.pinta(L.cur([(18, 16), (17.6, 10), (28, 8), (38, 10), (38.6, 16), (28, 14)]), '#fbf6ee', vol=.8)
+        for x, y, r_ in ((18.4, 8, 4.4), (37.4, 8.2, 4.2), (23.4, 6, 4.4), (32.6, 6, 4.4), (28, 7, 4.6)):
+            L.pinta(L.eli(x, y, r_, r_ * .86), '#fbf6ee', sig=1.8)
+        L.pinta(L.cur([(17.6, 13), (28, 11), (38.6, 13), (39, 17), (28, 15), (17.4, 17.4)]), '#e4dce8', vol=.4)
+    if s == 'pescador':
+        L.pinta(L.cur([(19.4, 14), (20, 6), (28, 4), (36.4, 6), (37.6, 14), (28, 15)]), c, sig=2.2)
+        L.pinta(L.cur([(12.6, 18.6), (18.6, 11.6), (28, 11), (38, 11.6), (44, 18.4), (36, 18.4), (28, 16.4), (20, 18.8)]), c)
+        L.plano(L.lin([(19.4, 11.4), (28, 10.4), (37.4, 11.4)], 1), rampa(c)[0])
+        L.pinta(L.cur([(23, 10.6), (26, 8.6), (27.4, 11), (25, 12.6)]), '#f0b83c'), L.pinta(L.eli(32, 10, 1.4, 1.4), '#e0503c')
+    if s == 'capucha':
+        L.pinta(L.cur([(15.6, 33), (13.8, 20), (17, 9), (27, 4), (37, 8), (41, 17), (39.8, 24), (37, 17), (30, 13), (23, 16), (20.4, 23), (21, 33)]), c, sig=2.4)
+        L.plano(L.lin([(21, 32), (20.6, 23), (23.4, 16.4), (30, 13.6), (36.8, 17.4), (39.4, 23)], .7), rampa(c)[3])
+    if s == 'cinta':
+        L.pinta(L.cur([(17, 15), (28, 11.6), (39.6, 14.6), (39.8, 18), (28, 15.4), (17, 18.8)]), c, vol=.5)
+        L.pinta(L.cur([(17.6, 16), (12, 14), (9.6, 18), (13, 19)]), c), L.pinta(L.cur([(17.4, 17), (13, 20), (13.4, 24.6), (16.4, 22)]), c, base=1)
     if s == 'visera':
         L.pinta(L.cur([(16, 16), (28, 13), (40, 15), (40, 18.6), (28, 17), (16.4, 19.6)]), c)
     if s == 'flor':
@@ -363,6 +428,33 @@ def trasto(L, d, cual=None):
         L.pinta(L.pol([(21.6, 38), (24.4, 35.6), (24.4, 39.8)]), '#e08a3c')
         L.px(19.4, 41, '#231a2c'), L.px(22, 41, '#231a2c')
         L.px(12.6, 47, '#a85a1c', 4, 1), L.px(12.6, 50, '#a85a1c', 5, 1)
+    if t == 'cordero':
+        for x, y, q in ((11.4, 50, 3.4), (15, 47.6, 3.6), (19.4, 48, 3.6), (22.4, 51, 3.2), (18, 52.4, 3.8), (13.6, 53, 3.4)):
+            L.pinta(L.eli(x, y, q, q * .92), '#faf5ee', sig=1.4)
+        L.pinta(L.cur([(20.6, 41), (24.4, 40.6), (26, 44), (24.6, 48), (21.6, 47.6)]), '#5a4a52'), L.pinta(L.eli(22, 41, 2.6, 1.9), '#faf5ee', sig=1.2), L.pinta(L.cur([(20.4, 43), (17.6, 43.6), (19, 45.6)]), '#5a4a52')
+        L.px(24, 43.4, '#ffffff', 1, 1), L.px(24.4, 43.4, '#1c1220', .6, 1)
+        for x in (12.6, 20.6):
+            L.pinta(L.lin([(x, 55.4), (x, 58)], 1.6), '#5a4a52')
+    if t == 'cartas':
+        for x, y, a in ((12.4, 47.6, -2), (15, 45.8, -1), (17.4, 44.6, 0)):
+            L.pinta(L.pol([(x, y + a * .3), (x + 8, y), (x + 8, y + 5.4), (x, y + 5.4 + a * .3)]), '#fff8e8', vol=.3)
+            L.plano(L.lin([(x + .6, y + .6), (x + 4, y + 3), (x + 7.4, y + .6)], .5), '#c8b48c')
+        L.pinta(L.eli(21.6, 47.8, 1.2, 1.2), '#d8404c')
+    if t == 'acordeon':
+        L.pinta(L.cur([(12, 40), (17, 38.6), (17.6, 51), (12.6, 52)]), '#c8343c')
+        for i in range(6):
+            L.pinta(L.pol([(17 + i * 2, 39.6 + (i % 2) * .8), (19 + i * 2, 40.2 - (i % 2) * .8), (19 + i * 2, 50.4), (17 + i * 2, 50.8)]), '#f4ecdc' if i % 2 else '#3a3444', vol=.4)
+        L.pinta(L.cur([(29, 39.4), (34, 40.6), (34, 51), (29, 51.6)]), '#c8343c', base=1)
+        for y in (42, 44.4, 46.8, 49):
+            L.px(13.6, y, '#fff3d6', 2.4, 1), L.px(31, y, '#f6c23e', 1, 1)
+    if t == 'tarta':
+        L.pinta(L.cur([(9, 50), (24, 50), (22, 53.4), (11, 53.4)]), '#c8d2dc')
+        L.pinta(L.rec(11, 44.6, 11, 5.6), '#f6d8a8'), L.pinta(L.cur([(10.6, 43.6), (22.4, 43.6), (22.6, 46.4), (19, 47.6), (16.6, 46.2), (13.6, 47.8), (10.4, 46.4)]), '#f48aa0')
+        L.pinta(L.eli(16.4, 42.2, 1.7, 1.7), '#d8303c')
+    if t == 'sandia':
+        L.pinta(L.cur([(9, 47), (25, 47), (22.6, 54), (17, 56.6), (11.4, 54)]), '#3f8a4a'), L.pinta(L.cur([(10.6, 47), (23.4, 47), (21.4, 52.6), (17, 54.4), (12.6, 52.6)]), '#f05a5a', vol=.6)
+        for x, y in ((13.6, 49), (17, 50.6), (20.4, 49), (16, 48.4)):
+            L.px(x, y, '#2a1a20', .8, 1.2)
     if t == 'regadera':
         L.pinta(L.rec(12, 52, 9.6, 8), '#6f9aa8')
         L.pinta(L.lin([(12.4, 57), (7, 51.6)], 1.8), '#6f9aa8')
@@ -392,7 +484,7 @@ def persona(d, S=1, antes=None, despues=None, borde=True, prof=False):
         brazo(L, d, p)
     if not d.get('trasto_detras'):
         trasto(L, d)
-        if d.get('trasto') in ('pan', 'flores', 'gallina', 'gato'):
+        if d.get('trasto') in ('pan', 'flores', 'gallina', 'gato', 'cordero', 'cartas', 'tarta', 'sandia'):
             n = d.get('cerca', [(0, 0), (0, 0), (18.4 - d.get('gordo', 0), 48.4)])[-1]
             L.pinta(L.eli(n[0] + .1, n[1] + 1.6, 2.5, 2.2), p)
     if despues:
@@ -401,31 +493,47 @@ def persona(d, S=1, antes=None, despues=None, borde=True, prof=False):
 
 
 VECINOS = [
- dict(pelo='pinchos', pelo_c='#6b3f26', gorro='boina', gorro_c='#c23b30', ropa='#7d5a34', camisa='#e8d8b0', pant='#46506a', panuelo='#d8453a', trasto='horca', trasto_detras=1, zurron='#8a5530'),
- dict(pelo='trenza', pelo_c='#a8522a', gorro='paja', gorro_c='#2f8f94', ropa='#5c8a4a', camisa='#f0e2c0', falda='#7a5a8a', trasto='cesta', piel='clara'),
- dict(pelo='melena', pelo_c='#2b2230', gorro='panuelo', gorro_c='#d8903a', ropa='#8a3a4a', camisa='#f0dcc0', falda='#c05a3a', delantal='#efe2c4', trasto='farol', piel='tostada'),
- dict(pelo='raya', pelo_c='#2b2230', gorro='gorra', gorro_c='#3a5a94', ropa='#3f5f8a', camisa='#e8e0d0', pant='#4a4038', bigote='#2b2230', bigote_t=.4, trasto='pan', piel='media'),
- dict(pelo='mono', pelo_c='#c9c6cf', ropa='#6a4a7a', camisa='#d8c8e0', falda='#4a3a5a', panuelo='#b89ad0', gafas='#e0b050', trasto='baston', piel='oscura', ceja='#e0dde4'),
- dict(pelo='raya', pelo_c='#8a4a24', gorro='chistera', gorro_c='#3a3444', cinta='#5e8a3a', ropa='#4c6a3c', camisa='#f0e6d0', pant='#3c3a48', bigote='#8a4a24', trasto='maleta'),
- dict(pelo='rizos', pelo_c='#8c2f24', ropa='#c9722c', camisa='#f0e2c0', pant='#5a4632', tirantes='#4a2e1c', trasto='gallina', piel='palida', boca='risa'),
- dict(pelo='raya', pelo_c='#c98a3c', gorro='lana', gorro_c='#3f9a94', ropa='#3a7a80', camisa='#d8e8e0', pant='#54506a', barba='#c98a3c', trasto='taza', gafas='#3a2a20', gordo=1.2),
- dict(pelo='melena', pelo_c='#4a2a1c', gorro='flor', gorro_c='#f0708a', ropa='#a85a34', camisa='#f4e2c8', falda='#3f7a6a', trasto='flores', piel='media', boca='risa'),
- dict(pelo='pinchos', pelo_c='#f0c050', ropa='#4a4458', camisa='#c8c0d4', pant='#6a5436', panuelo='#7a5aa0', mochila='#7a5a34', trasto='pescado', mirada='enfado'),
- dict(pelo='coleta', pelo_c='#e0a84a', ropa='#b84a44', camisa='#f6ead0', pant='#5a5044', panuelo='#f0d070', trasto='escoba', trasto_detras=1, piel='clara'),
- dict(pelo='calvo', pelo_c='#b8b4bc', ropa='#5a6a4a', camisa='#e4dac0', pant='#5a4a3a', barba='#cfccd4', barba_l=1.6, gordo=1.4, ceja='#b8b4bc', trasto='pan', piel='tostada'),
- dict(pelo='pinchos', pelo_c='#1f1a26', ropa='#ece6da', camisa='#7f9ab8', pant='#4a4a5a', gafas='#2b2230', cinto=None, trasto='regadera', piel='palida'),
- dict(pelo='coleta', pelo_c='#5a2f1c', gorro='explora', gorro_c='#9a6a3c', ropa='#6a7a44', camisa='#f0e2c0', pant='#6a5036', panuelo='#c23b30', zurron='#7a4a28', trasto='farol', piel='media'),
- dict(pelo='melena', pelo_c='#c9c6d4', gorro='visera', gorro_c='#4aa0a0', ropa='#3c4a6a', camisa='#dfe6ee', pant='#4a3a34', panuelo='#4aa0a0', trasto='gato', piel='oscura', ceja='#8a8794'),
- dict(pelo='tupe', pelo_c='#2b2230', ropa='#8a2f3a', camisa='#f4ecd8', pant='#2f3040', botones='#f0c04e', trasto='flores', piel='tostada', boca='mueca'),
- dict(pelo='trenza', pelo_c='#d8703a', gorro='lana', gorro_c='#7a4a9a', ropa='#c9983a', camisa='#f4e8cc', falda='#8a4a34', delantal='#dfe6d0', trasto='gallina', piel='palida', boca='risa'),
- dict(pelo='raya', pelo_c='#8a8794', gorro='boina', gorro_c='#3a3a48', ropa='#6a5a4a', camisa='#d8b070', pant='#3f4a5a', bigote='#8a8794', bigote_t=1, trasto='baston', gordo=1, ceja='#8a8794'),
- dict(pelo='rizos', pelo_c='#2b2230', ropa='#4a8aa8', camisa='#f4ecd8', falda='#e0a84a', gafas='#c23b30', trasto='cesta', piel='oscura', boca='risa'),
+ dict(pelo='pinchos', pelo_c='#6b3f26', gorro='boina', gorro_c='#c23b30', ropa='#7d5a34', camisa='#e8d8b0', pant='#46506a', panuelo='#d8453a', trasto='horca', trasto_detras=1, zurron='#8a5530', cuadros='#a87a44'),
+ dict(pelo='trenza', pelo_c='#a8522a', gorro='paja', gorro_c='#2f8f94', adorno='#f0708a', ropa='#5c8a4a', camisa='#f0e2c0', falda='#7a5a8a', lunares='#c8a8d8', trasto='cesta', piel='clara', lazo='#d8453a'),
+ dict(pelo='melena', pelo_c='#2b2230', gorro='panuelo', gorro_c='#d8903a', ropa='#8a3a4a', camisa='#f0dcc0', falda='#c05a3a', delantal='#efe2c4', trasto='farol', piel='tostada', bordado='#f0b83c'),
+ dict(pelo='raya', pelo_c='#2b2230', gorro='gorra', gorro_c='#3a5a94', chapa='#f6c23e', ropa='#3f5f8a', camisa='#e8e0d0', pant='#4a4038', bigote='#2b2230', bigote_t=.4, trasto='pan', piel='media', bolsillo=1, panuelo='#d8453a'),
+ dict(pelo='mono', pelo_c='#c9c6cf', ropa='#6a4a7a', camisa='#d8c8e0', falda='#4a3a5a', lunares='#a88ac0', panuelo='#b89ad0', gafas='#e0b050', trasto='baston', piel='oscura', ceja='#e0dde4', bordado='#e0b8f0'),
+ dict(pelo='raya', pelo_c='#8a4a24', gorro='chistera', gorro_c='#3a3444', cinta='#5e8a3a', pluma='#e8583f', ropa='#4c6a3c', camisa='#f0e6d0', pant='#3c3a48', bigote='#8a4a24', trasto='maleta', pajarita='#d8453a', bolsillo=1),
+ dict(pelo='rizos', pelo_c='#8c2f24', ropa='#c9722c', camisa='#f0e2c0', pant='#5a4632', tirantes='#4a2e1c', trasto='gallina', piel='palida', boca='risa', cuadros='#f0b060'),
+ dict(pelo='raya', pelo_c='#c98a3c', gorro='pescador', gorro_c='#5a8a80', ropa='#e8b83c', camisa='#d8e8e0', pant='#54506a', barba='#c98a3c', trasto='pescado', bolsillo=1, gordo=1.2),
+ dict(pelo='melena', pelo_c='#4a2a1c', gorro='flor', gorro_c='#f0708a', ropa='#a85a34', camisa='#f4e2c8', falda='#3f7a6a', lunares='#a8e0c8', trasto='flores', piel='media', boca='risa', lazo='#f0708a'),
+ dict(pelo='pinchos', pelo_c='#f0c050', ropa='#4a4458', camisa='#c8c0d4', pant='#6a5436', panuelo='#7a5aa0', mochila='#7a5a34', trasto='farol', mirada='enfado', bolsillo=1),
+ dict(pelo='coleta', pelo_c='#e0a84a', ropa='#b84a44', camisa='#f6ead0', pant='#5a5044', panuelo='#f0d070', trasto='escoba', trasto_detras=1, piel='clara', bordado='#f8d880'),
+ dict(pelo='calvo', pelo_c='#b8b4bc', ropa='#5a6a4a', camisa='#e4dac0', pant='#5a4a3a', barba='#cfccd4', barba_l=1.6, gordo=1.4, ceja='#b8b4bc', trasto='baston', piel='tostada', cuadros='#8aa070', medalla=1),
+ dict(pelo='pinchos', pelo_c='#1f1a26', ropa='#ece6da', camisa='#7f9ab8', pant='#4a4a5a', gafas='#2b2230', cinto=None, trasto='regadera', piel='palida', bolsillo=1, pajarita='#3a7ab0'),
+ dict(pelo='coleta', pelo_c='#5a2f1c', gorro='explora', gorro_c='#9a6a3c', ropa='#6a7a44', camisa='#f0e2c0', pant='#6a5036', panuelo='#c23b30', zurron='#7a4a28', trasto='farol', piel='media', bolsillo=1),
+ dict(pelo='melena', pelo_c='#c9c6d4', gorro='cinta', gorro_c='#4aa0a0', ropa='#3c4a6a', camisa='#dfe6ee', pant='#4a3a34', panuelo='#4aa0a0', trasto='gato', piel='oscura', ceja='#8a8794', bordado='#7ad0d0'),
+ dict(pelo='tupe', pelo_c='#2b2230', ropa='#8a2f3a', camisa='#f4ecd8', pant='#2f3040', botones='#f0c04e', trasto='flores', piel='tostada', boca='mueca', pajarita='#2f3040', medalla=1),
+ dict(pelo='trenza', pelo_c='#d8703a', gorro='capucha', gorro_c='#c8343c', ropa='#c8343c', camisa='#f4e8cc', falda='#f0e0c8', puntilla='#e0707a', delantal='#ffffff', trasto='cesta', piel='palida', boca='risa'),
+ dict(pelo='raya', pelo_c='#8a8794', gorro='boina', gorro_c='#3a3a48', ropa='#6a5a4a', camisa='#d8b070', pant='#3f4a5a', bigote='#8a8794', bigote_t=1, trasto='pan', gordo=1, ceja='#8a8794', cuadros='#94806a'),
+ dict(pelo='rizos', pelo_c='#2b2230', ropa='#4a8aa8', camisa='#f4ecd8', falda='#e0a84a', lunares='#fff0c0', gafas='#c23b30', trasto='sandia', piel='oscura', boca='risa', lazo='#c23b30'),
+ dict(pelo='raya', pelo_c='#5a3422', gorro='cocinero', ropa='#fbf6ee', camisa='#fbf6ee', pant='#5a6484', panuelo='#d8453a', trasto='tarta', gordo=1.4, bigote='#5a3422', bigote_t=.2, botones='#3a3444', piel='clara', delantal='#f4ece0'),
+ dict(pelo='trenza', pelo_c='#e8c46a', gorro='panuelo', gorro_c='#5a8a5a', ropa='#8a6a4a', camisa='#f4ecd8', falda='#5a7a94', trasto='cordero', piel='clara', bordado='#f4ecd8'),
+ dict(pelo='cresta', pelo_c='#58c83c', ropa='#2e2a3a', camisa='#d8404c', pant='#4a5a8a', cinto='#8a8a9a', trasto='gato', mirada='enfado', piel='palida', medalla=1, boca='mueca', botas='#2e2a34'),
+ dict(pelo='mono', pelo_c='#7a3a24', gorro='gorra', gorro_c='#e0a030', chapa='#fff3d6', ropa='#e0a030', camisa='#fff3d6', pant='#3a4a7a', zurron='#a85a34', trasto='cartas', piel='media', boca='risa', bolsillo=1),
+ dict(pelo='tupe', pelo_c='#c8682c', gorro='', ropa='#3f8a5a', camisa='#f6ecd4', pant='#5a3f34', rayas='#f0d070', trasto='acordeon', piel='clara', boca='risa', panuelo='#d8453a'),
 ]
+NOMBRES = ['Labriego', 'Hortelana', 'Farolera', 'Panadero', 'La yaya', 'El maletas', 'Gallinero', 'Pescador', 'Florista', 'Mochilero', 'Barrendera', 'El abuelo', 'Jardinero', 'Aviadora', 'La del gato', 'El galán', 'Caperuza', 'El del pan', 'La frutera', 'Pastelero', 'Pastora', 'Punki', 'Cartera', 'Músico']
 
 
-def fantasma(d, S=1):
+def grueso(L, c=(26, 16, 28)):
+    """Contorno de dos píxeles, para que se lean bien en pequeño."""
+    from scipy import ndimage as nd
+    o = L.a[..., 3] > 0
+    e = nd.binary_dilation(o, iterations=2) & ~o
+    L.a[e] = (*c, 255)
+    return L
+
+
+def fantasma(d, S=1, prof=False):
     """El mismo vecino, versión espíritu: sábana y su sombrero o peinado."""
     L = Lienzo(W, H, S)
+    L.prof = prof
     b = rampa('#cfe6ea')
     m = L.cur([(28, 9), (37, 13), (39.6, 24), (40, 40), (41, 56), (37.4, 52.6), (33.6, 58), (29.6, 53), (25.4, 58), (22, 52.6), (16.6, 56.6), (17.4, 40), (17.6, 24), (20, 13)])
     L.pinta(m, b, sig=2.6)
@@ -435,27 +543,34 @@ def fantasma(d, S=1):
         for a, c in ((0, 0), (1, 1), (2, 2), (2, 0), (0, 2)):
             L.px(x - 1.4 + a * 1.3, 22 + c * 1.3, '#2a3550', 1.3, 1.3)
     L.plano(L.eli(31.4, 30.4, 2.4, 2.9), '#2a3550')
+    if prof:                                                  # pliegues de la sábana y un remiendo
+        for q in ([(22, 40), (21, 52)], [(27, 42), (27.6, 54)], [(33, 42), (33.4, 54)], [(37, 38), (38, 50)]):
+            L.mezcla(L.lin(q, 1) & m, (90, 140, 170), .4)
+        L.mezcla(L.eli(24, 27.6, 2, 1.2) | L.eli(37, 27.6, 1.6, 1.1), (240, 130, 150), .45)
+        L.pinta(L.pol([(29, 44), (34, 43.4), (34.4, 48), (29.4, 48.6)]), '#f0c8a0', vol=.4)
+        for x, y in ((28.4, 45), (28.8, 47.4), (34.6, 44.4), (34.8, 46.8)):
+            L.px(x, y, '#5a7a94', 1, .6)
     if d.get('gorro') and d['gorro'] != 'flor':
         sombrero(L, d)
     elif d.get('pelo') != 'calvo':
-        pelo_delante(L, {**d, 'pelo': d['pelo'] if d['pelo'] in ('pinchos', 'tupe', 'raya', 'rizos') else 'fleq'})
+        pelo_delante(L, {**d, 'pelo': d['pelo'] if d['pelo'] in ('pinchos', 'tupe', 'raya', 'rizos', 'cresta') else 'fleq'})
     if 'gafas' in d:
         for x in (28.6, 35.4):
             L.plano(L.eli(x, 23.6, 3.4, 3.5) & ~L.eli(x, 23.6, 2.4, 2.5), d['gafas'] if d['gafas'] != 'sol' else '#17131f')
-    return L.contorno((40, 60, 92))
+    return L.contorno((40, 60, 92)) if not prof else grueso(L, (40, 60, 92))
 
 
 if __name__ == '__main__':
     from PIL import Image
-    n = len(VECINOS)
-    hoja = Image.new('RGBA', (W * n, H * 2))
+    n, E = len(VECINOS), 2
+    hoja = Image.new('RGBA', (W * E * n, H * E * 2))
     for i, v in enumerate(VECINOS):
-        hoja.paste(persona(v).img(), (i * W, 0))
-        hoja.paste(fantasma(v).img(), (i * W, H))
-    hoja.save('../img/vecinos.png', optimize=True)
-    t = Image.new('RGBA', (W * 7, H * 4), (92, 120, 66, 255))
+        hoja.paste(grueso(persona(v, E, borde=False, prof=True)).img(), (i * W * E, 0))
+        hoja.paste(fantasma(v, E, True).img(), (i * W * E, H * E))
+    hoja.quantize(255, method=Image.Quantize.FASTOCTREE, dither=0).save('../img/vecinos.png', optimize=True)
+    t = Image.new('RGBA', (W * E * 8, H * E * 6), (52, 66, 112, 255))
     for i in range(n):
-        s = hoja.crop((i * W, 0, i * W + W, H)); t.paste(s, (i % 7 * W, i // 7 * H), s)
-    for i in range(7):
-        s = hoja.crop((i * W, H, i * W + W, 2 * H)); t.paste(s, (i * W, 3 * H), s)
-    t.resize((W * 7 * 4, H * 4 * 4), 0).save('/tmp/gente.png')
+        for k in (0, 1):
+            s = hoja.crop((i * W * E, k * H * E, i * W * E + W * E, (k + 1) * H * E))
+            t.alpha_composite(s, (i % 8 * W * E, (i // 8 + 3 * k) * H * E))
+    t.resize((W * 8 * 4, H * 6 * 4), 0).save('/tmp/gente.png')

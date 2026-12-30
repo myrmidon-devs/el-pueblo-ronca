@@ -779,6 +779,52 @@ def lobo(pelo, claro='#fbe3c8', tela=None, tenedor=False, cuchillo=False):
     return M
 
 
+IZQ, DER = ((9.4, 30), (13.3, 52.4)), ((48.8, 30), (41.2, 52.4))   # eje que atraviesa cada puño: punta y cabo
+
+
+def eje(q):
+    """Coordenadas propias de un objeto: u cuadros hacia la punta desde el centro del puño, v a los lados."""
+    (x0, y0), (x1, y1) = q
+    n = np.hypot(x0 - x1, y0 - y1)
+    a, b = (x0 - x1) / n, (y0 - y1) / n
+    k = (45.4 - y1) / (y0 - y1)
+    cx, cy = x1 + (x0 - x1) * k, 45.4
+    return lambda p: [(cx + a * u - b * v, cy + b * u + a * v) for u, v in p]
+
+
+def lleva(tipo, q):
+    """Un objeto cogido de verdad: el mango cruza el puño y asoma por debajo."""
+    L, t = Cel(), eje(q)
+    hueso_ = '#fff3de'
+    if tipo == 'muslo':
+        L.pieza(L.lin(t([(-6.4, 0), (8, 0)]), 2), hueso_, (1, 0), k=.84)
+        for v in (-1.3, 1.3):
+            L.pieza(L.eli(*t([(-7, v)])[0], 1.5, 1.5), hueso_, None)
+        m = L.pieza(L.pol(t([(5.4, -1.4), (8, -3.6), (12, -4.8), (16, -4.4), (18.6, -2), (18.8, 1.4), (16.4, 4), (12, 4.8), (8, 3.6), (5.4, 1.4)])), '#c46c30', (2, 2), (1, 1))
+        L.pon(L.lin(t([(10, -2.4), (15, -2.6)]), 1) & m, '#eaa060')
+    if tipo == 'hueso':
+        L.pieza(L.lin(t([(-6, 0), (14, 0)]), 2.6), hueso_, (1, 0), k=.84)
+        for u in (-7, 15):
+            for v in (-1.9, 1.9):
+                L.pieza(L.eli(*t([(u, v)])[0], 2.1, 2.1), hueso_, (1, 1), k=.84)
+        L.pon(L.lin(t([(-6, 0), (14, 0)]), 1.6), hueso_)
+    if tipo == 'cuchillo':
+        L.pieza(L.lin(t([(-6.4, 0), (4.6, 0)]), 2.4), '#8a5530', (1, 0))
+        m = L.pieza(L.pol(t([(5, -1.8), (13, -1.8), (18, -.4), (19, 1), (13, 2.2), (5, 2)])), '#c4d0e4', (1, 1))
+        L.pon(L.lin(t([(6, -.8), (15, -.6)]), .9) & m, '#f4f8ff')
+    if tipo == 'peine':
+        L.pieza(L.lin(t([(-6.4, 0), (16, 0)]), 2.2), '#38304c', (1, 0))
+        for u in np.arange(6, 16.5, 2):
+            L.pon(L.lin(t([(u, 0), (u, 3.6)]), 1), '#38304c')
+        L.pon(L.lin(t([(6, -.5), (15.6, -.5)]), .8), '#8a80b0')
+    if tipo == 'bote':
+        L.pieza(L.pol(t([(14, -2), (19, -2), (19, 2), (14, 2)])), '#fff3d6', (1, 0))
+        L.pieza(L.pol(t([(-8, -4), (12, -4), (14.4, -2.4), (14.4, 2.4), (12, 4), (-8, 4)])), '#48b8c4', (1, 1), (1, 1))
+        L.pon(L.pol(t([(5, -3.4), (11.6, -3.4), (11.6, 3.4), (5, 3.4)])), '#fff3d6')
+        L.pon(L.pol(t([(6.4, -2.4), (10, -1.6), (10, 2), (7, 2.4)])), '#f8c63e'), L.pon(L.lin(t([(7, 0), (7, 2)]), .9), '#d08a24')
+    return L
+
+
 def boina_suelta(c, dx, dy):
     g = molde('cazurro')
     d = g[..., :3].astype(int)
@@ -794,7 +840,7 @@ def boina_suelta(c, dx, dy):
 
 
 def tragon():
-    return monta(V.muslo(11, 40), V.muslo(46, 40), lobo('#a8703c', tela='#3f7fb8'), boina_suelta('#7a4a8a', -5, 3))
+    return monta(lleva('muslo', IZQ), lleva('muslo', DER), lobo('#a8703c', tela='#3f7fb8'), boina_suelta('#7a4a8a', -5, 3))
 
 
 def baboso():
@@ -803,7 +849,7 @@ def baboso():
         L.pon(L.oct(x, 25, 6, 8) & ~L.oct(x + 1, 26, 4, 6), '#f0b83c')
     L.pon(L.rec(26, 28, 1, 1) | L.rec(33, 28, 5, 1), '#f0b83c')
     L.pieza(L.rec(21, 47, 1.6, 5), '#9ce4f8', None), L.pieza(L.oct(20.6, 54, 2.6, 2.6, .8), '#9ce4f8', None)
-    return monta(V.hueso(46.4, 42), lobo('#66627e', tela='#5a9a50', tenedor=True), L).img().transpose(Image.FLIP_LEFT_RIGHT)
+    return monta(lleva('hueso', DER), lobo('#66627e', tela='#5a9a50', tenedor=True), L).img().transpose(Image.FLIP_LEFT_RIGHT)
 
 
 def sincenar():
@@ -813,7 +859,7 @@ def sincenar():
     for x, y in ((25, 20), (30, 19), (35, 20), (40, 23)):
         L.px(x, y, '#fff3d6')
     L.pieza(L.pol([(43, 26), (48, 24), (47, 27.6), (49, 31), (44, 30)]), c, (1, 1))
-    return monta(V.hueso(11, 41), lobo('#c8a468', tela='#8a58b0', cuchillo=True), L)
+    return monta(lleva('hueso', IZQ), lleva('cuchillo', DER), lobo('#c8a468', tela='#8a58b0'), L)
 
 
 def rubio():
@@ -859,10 +905,7 @@ def rubio():
 .#VVVV#.#VVVV#.....
 ..####...####......
 """, V='#241f34', L='#94a4d4')
-    K = Cel()                                                 # el bote de tinte
-    K.pieza(K.rec(9, 21, 4, 4), '#fff3d6', (1, 0)), K.pieza(K.oct(6, 25, 10, 22), '#48b8c4', (2, 1), (1, 1)), K.pon(K.rec(7, 29, 8, 9), '#fff3d6')
-    K.pon(K.rec(9, 31, 4, 1) | K.rec(8, 32, 6, 2) | K.rec(9, 34, 3, 1), '#f8c63e'), K.pon(K.rec(10, 34, 3, 1), '#d08a24')
-    return monta(K, M)
+    return monta(lleva('bote', IZQ), lleva('peine', DER), M)
 
 
 CHUCHOS = {**{k: (lambda k=k: V.recorte(k)) for k in V.ORIG}, 'lobo-1': lambda: tragon().img(), 'lobo-2': baboso, 'lobo-3': lambda: sincenar().img(), 'albino': lambda: rubio().img()}

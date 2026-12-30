@@ -32,6 +32,8 @@ def recorte(k):
     m = l == 1 + int(np.argmax(nd.sum(m, l, range(1, n + 1))))
     if k == 'lobo':                                           # huecos por los que se ve la noche
         h = (a[..., 0] < 62) & (a[..., 2] > a[..., 0] + 14) & m
+        h[:165] = False
+        m[165:206, 303:] = False                              # sombra de la cueva pegada a la mejilla
         l, n = nd.label(h)
         for i in range(1, n + 1):
             if (l == i).sum() > 70:
@@ -47,18 +49,3 @@ def une(*c):
 
 
 # ---------- la manada, a partir del chucho de la referencia
-def muslo(x, y):
-    L = Cel()
-    L.pieza(L.rec(x - 1, y - 2, 2, 5), '#fff3de', None)
-    L.pieza(L.pol([(x - 2, y), (x - 5.4, y - 5), (x - 5, y - 10), (x - 2, y - 13), (x + 2.6, y - 13), (x + 5.4, y - 9.6), (x + 5, y - 5), (x + 2, y)]), '#c06a30', (2, 2), (1, 1))
-    L.px(x - 3, y - 10, '#f0b070', 1, 3)
-    return L
-
-
-def hueso(x, y):
-    L = Cel()
-    m = L.rec(x - 1.2, y - 12, 2.4, 14)
-    for s in (-1, 1):
-        m |= L.eli(x + s * 2, y - 13, 2.2, 2.2)
-    L.pieza(m, '#fff3de', (1, 1), k=.84)
-    return L

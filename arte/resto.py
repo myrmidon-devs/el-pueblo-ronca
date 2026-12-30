@@ -7,6 +7,7 @@ from escena import Escena, texto, ancho, plaza
 from escena import luna, cielo
 from chibi import Cel, NEG, T
 from vecindario import recorte
+from acechante import acechante
 from molde import TODOS
 
 SUELO = (24, 31, 60)
@@ -33,10 +34,7 @@ def portada():
                 w = (13 - j * 3.4) * e
                 A.pinta(A.pol([(x - w, q - j * 11 * e), (x, q - j * 11 * e - 18 * e), (x + w, q - j * 11 * e)]), c, tex=.8, vol=.6)
     A.png('../img/portada1.png')
-    B = cabeza(4, noche=True).transpose(Image.FLIP_LEFT_RIGHT)      # el chucho asomado
-    t = Image.new('RGBA', (140, 132))
-    t.alpha_composite(B, (4, 132 - B.height))
-    t.save('../img/portada2.png', optimize=True)
+    acechante().img().save('../img/portada2.png', optimize=True)                    # el chucho asomado
     E = Escena(W, H)                                          # el pueblo
     E.pinta(E.cur([(-30, 206), (40, 196), (150, 206), (260, 192), (330, 200), (330, 330), (-30, 330)]), '#5f8a6a', vol=.2, tex=.9)
     for x, y, e, c, s in ((10, 212, .9, '#2f7f86', 1), (288, 206, 1, '#2f7f86', 2), (206, 204, .8, '#2a6f7c', 4), (106, 206, .7, '#2a6f7c', 6)):
@@ -67,7 +65,7 @@ def portada():
     E.iluminar(), fundir(E, 34)
     E.png('../img/portada3.png')
     t = Image.new('RGBA', (W, H), (18, 26, 54, 255))
-    t.alpha_composite(A.img()), t.alpha_composite(Image.open('../img/portada2.png').convert('RGBA'), (-4 + 4, 104)), t.alpha_composite(E.img())
+    t.alpha_composite(A.img()), t.alpha_composite(Image.open('../img/portada2.png').convert('RGBA'), (0, 84)), t.alpha_composite(E.img())
     return t
 
 
