@@ -84,7 +84,7 @@ input::placeholder{color:#76695a}
 @media(max-width:380px){.papel .vels{grid-template-columns:1fr 1fr}}
 /* retratos */
 .hero{position:relative}
-.hero>svg{display:block;margin:auto;width:min(100%,calc(36vh*1.57));height:auto;aspect-ratio:260/165;border-radius:12px;border:5px solid var(--pap);box-shadow:0 6px 0 #00000045;background:#2a3560}
+.hero>svg{display:block;margin:auto;width:min(100%,calc(36vh*1.57));height:auto;aspect-ratio:791/504;border-radius:12px;border:5px solid var(--pap);box-shadow:0 6px 0 #00000045;background:#2a3560}
 .hero .madera{margin:-6px 14px 0;padding:7px 18px}.hero .madera p{font-size:15px;font-weight:800}
 .hero.esc>svg{aspect-ratio:auto;width:min(100%,calc(40vh*1.02))}
 .carta{background:var(--pap);color:var(--osc);border-radius:26px;padding:12px;box-shadow:0 7px 0 var(--pap2)}
@@ -162,7 +162,7 @@ summary{cursor:pointer;font-weight:900;min-height:48px;display:flex;align-items:
 .sobre .hoja{background:repeating-linear-gradient(transparent 0 19px,#d8c08c 19px 22px) 0 26px/62% 60% no-repeat content-box,url(img/lacre.png) right 14px bottom 12px/46px no-repeat,var(--pap);padding:0 0 0 22px;image-rendering:pixelated;box-shadow:0 5px 0 #0003}
 
 /* tocar la carta */
-.toca{background:none;padding:0;position:relative;display:grid;justify-items:center;width:100%;filter:none}.dedo{position:absolute;left:50%;bottom:23.5%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#181f3cf0;color:var(--pap);border-radius:14px;padding:5px 14px 5px 8px;font-size:15px;line-height:1.15;text-align:left;box-shadow:0 0 0 3px var(--pap);white-space:nowrap}
+.toca{background:none;padding:0;position:relative;display:grid;justify-items:center;width:100%;filter:none}.dedo{position:absolute;left:50%;bottom:21.5%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#181f3cf0;color:var(--pap);border-radius:14px;padding:5px 14px 5px 8px;font-size:15px;line-height:1.15;text-align:left;box-shadow:0 0 0 3px var(--pap);white-space:nowrap}
 .dedo svg{width:34px;flex:none;animation:toque .7s steps(3) infinite alternate}@keyframes toque{to{transform:translateY(-7px)}}
 /* todos mirando a quien cae */
 .foco{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 22px;padding-top:6px}.foco>div{position:relative;display:grid;justify-items:center;width:136px;font-size:20px}.foco svg{width:118px;position:relative;animation:respira 1.2s steps(2,jump-none) infinite alternate}.foco b{position:relative;margin-top:-4px;background:var(--osc);color:var(--pap);border-radius:10px;padding:2px 12px}.foco i{font-style:normal;font-weight:800;font-size:14px;margin-top:4px;text-align:center}
