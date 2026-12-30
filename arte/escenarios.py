@@ -261,9 +261,10 @@ def disco(E):                                                 # segurata
             E.px(x, y, '#e86a84')
     for x, t in ((0, 'NO'), (-1, 'PASAS')):
         pass
-    E.pon(E.rec(50, 8, 8, 24), '#1c1630')
-    for i, t in enumerate('BAR'):
-        _t(E, 52, 10 + i * 7, t, '#ff8fd0')
+    for x in (2, -22, 66):                                    # rótulo de neón
+        E.pon(E.rec(x, 9, 14, 9), '#1c1630'), E.pon(E.rec(x + 1, 10, 12, 7), '#33204c'), _t(E, x + 2, 11, 'BAR', '#ff8fd0')
+    for x in (52, -8, 82):
+        E.farol(x, 16, 10)
     for x in (2, 13, 54, -14, 70):
         E.pon(E.rec(x, 44, 2, 18), '#e0a83c'), E.pon(E.rec(x - 1, 42, 4, 3), '#ffd35c')
     E.pon(E.lin([(3, 47), (8, 52), (13, 47)], 2) | E.lin([(-13, 47), (-5, 52), (2, 47)], 2) | E.lin([(55, 47), (62, 52), (70, 47)], 2), '#d8344a')

@@ -6,7 +6,8 @@ from pixel import Lienzo, rampa
 from escena import Escena, texto, ancho, plaza
 from escena import luna, cielo
 from chibi import Cel, NEG, T
-from vecindario import TODOS, recorte
+from vecindario import recorte
+from molde import TODOS
 
 SUELO = (24, 31, 60)
 

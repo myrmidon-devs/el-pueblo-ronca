@@ -4,7 +4,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 from chibi import GW, T, hx
-from vecindario import TODOS, REF, ORIG, AW, AH
+from vecindario import REF, ORIG, AW, AH
+from molde import TODOS
 from escenarios import fondo
 
 ANCHO = 113
@@ -45,8 +46,7 @@ def marco(k):
     placa = (xx > 50) & (xx < 424) & (yy > 566) & (yy < 674)  # la placa se limpia entera, conservando su borde
     q = a[570:672, 56:418].reshape(-1, 3)
     c = np.median(q[q.sum(1) > np.percentile(q.sum(1), 60)], 0)
-    ruido = np.repeat(np.repeat(np.random.default_rng(2).normal(0, 1.4, (MH // 7 + 1, MW // 7 + 1, 1)), 7, 0), 7, 1)[:MH, :MW]
-    a[placa] = (c + ruido)[placa]
+    a[placa] = c
     if k == 'libre':
         v = (g > r + 12) & (g > b + 12)
         l_ = a.astype(float) @ np.array([.3, .59, .11])
