@@ -237,6 +237,29 @@ class Escena(Lienzo):
         return im
 
 
+def cielo(E, a, b, h=165):
+    a, b = np.array(rampa(a)[2], float), np.array(rampa(b)[2], float)
+    yy, xx = np.mgrid[0:E.h, 0:E.w]
+    bay = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])[yy % 4, xx % 4] / 16 - .5
+    v = np.clip(np.round(yy / h * 8 + bay) / 8, 0, 1)[..., None]
+    E.a[..., :3] = a * (1 - v) + b * v
+    E.a[..., 3] = 255
+
+
+def luna(E, x, y, r, dormida=True):
+    for k, q in ((1.5, .14), (1.26, .2)):
+        E.mezcla(E.eli(x, y, r * k, r * k), (248, 226, 170), q)
+    m = E.eli(x, y, r, r)
+    E.pinta(m, '#f0dca0', sig=r * .22, vol=1.1, borde=False)
+    for a, b, q in ((-.5, -.45, .17), (-.1, -.7, .1), (-.62, .3, .12), (.12, .68, .13), (.55, -.35, .14)):
+        E.mezcla(E.eli(x + a * r, y + b * r, q * r, q * r), (190, 150, 90), .5)
+    E.brillo |= m
+    if dormida:
+        for s in (-1, 1):
+            E.plano(E.lin([(x + s * r * .36 - r * .17, y - r * .05), (x + s * r * .36, y + r * .05), (x + s * r * .36 + r * .17, y - r * .05)], max(1, r * .06)), '#5a3a30')
+        E.plano(E.eli(x, y + r * .36, r * .1, r * .13), '#5a3a30')
+
+
 def ayuntamiento(E, cx, y):
     """Consistorio de piedra y madera, con torre del reloj, balcón y soportales."""
     w, h = 132, 82

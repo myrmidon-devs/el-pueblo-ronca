@@ -1,10 +1,12 @@
 """Portada, oficina, cielo, astros, sobre y lacre."""
 import numpy as np
+from scipy import ndimage as nd
 from PIL import Image
 from pixel import Lienzo, rampa
 from escena import Escena, texto, ancho, plaza
-from papeles import luna, figura, cielo
-import figuras
+from escena import luna, cielo
+from chibi import Cel, NEG, T
+from vecindario import TODOS, recorte
 
 SUELO = (24, 31, 60)
 
@@ -30,16 +32,10 @@ def portada():
                 w = (13 - j * 3.4) * e
                 A.pinta(A.pol([(x - w, q - j * 11 * e), (x, q - j * 11 * e - 18 * e), (x + w, q - j * 11 * e)]), c, tex=.8, vol=.6)
     A.png('../img/portada1.png')
-    B = figuras.Fig()                                         # el chucho asomado
-    figuras.lobo_cabeza(B, '#7c89a4', '#dfe0ea')
-    B.contorno()
-    a = np.zeros((132, 140, 4), np.uint8)
-    a[10:122] = B.a[:112, 29:169]
-    B.a = a
-    q = B.a[..., :3].astype(float)
-    ojo = (B.a[..., 0] > 240) & (B.a[..., 2] < 120)
-    B.a[..., :3] = np.where(ojo[..., None], q, q * (.62, .68, .92)).astype(np.uint8)
-    Image.fromarray(B.a, 'RGBA').save('../img/portada2.png', optimize=True)
+    B = cabeza(4, noche=True).transpose(Image.FLIP_LEFT_RIGHT)      # el chucho asomado
+    t = Image.new('RGBA', (140, 132))
+    t.alpha_composite(B, (4, 132 - B.height))
+    t.save('../img/portada2.png', optimize=True)
     E = Escena(W, H)                                          # el pueblo
     E.pinta(E.cur([(-30, 206), (40, 196), (150, 206), (260, 192), (330, 200), (330, 330), (-30, 330)]), '#5f8a6a', vol=.2, tex=.9)
     for x, y, e, c, s in ((10, 212, .9, '#2f7f86', 1), (288, 206, 1, '#2f7f86', 2), (206, 204, .8, '#2a6f7c', 4), (106, 206, .7, '#2a6f7c', 6)):
@@ -99,8 +95,8 @@ def oficina():
         m = E.rec(i * 30, 0, 30, 24) | E.eli(i * 30 + 15, 24, 14.8, 8)
         E.pinta(m, '#d8453a' if i % 2 == 0 else '#efe2c8', vol=.5, sig=3)
     E.sombra(E.rec(0, 32, W, 5), .3)
-    f = figura('alcalde').a
-    y0, x0 = 38, 83
+    f = np.asarray(TODOS['alcalde']().resize((59 * 3, 72 * 3), 0))
+    y0, x0 = 22, 60
     f = f[:E.a.shape[0] - y0]
     m = f[..., 3] > 0
     zona = E.a[y0:y0 + f.shape[0], x0:x0 + f.shape[1]]
@@ -217,34 +213,59 @@ def sobre():
     H_.pinta(H_.eli(10, 10, 8, 8) | H_.eli(22, 10, 8, 8) | H_.pol([(2.6, 13), (29.4, 13), (16, 28)]), '#e8456a', sig=3), H_.px(7, 6, '#ffd0dc', 3, 3), H_.contorno().img().save('../img/corazon.png', optimize=True)
 
 
+def cabeza(e, noche=False):
+    """La cabeza del chucho de la referencia, con cuadros de e píxeles."""
+    a = np.asarray(recorte('lobo')).copy()
+    a[281:] = 0
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    a[(xx < 100) | (xx > 262) & (yy > 195) | (yy > 260) & (xx < 176) | (yy > 268) & (xx < 190)] = 0
+    a = a[84:294, 98:303]
+    h, w = a.shape[0] // 7, a.shape[1] // 7
+    g = np.zeros((h, w, 4), np.uint8)
+    for r in range(h):
+        for c in range(w):
+            q = a[r * 7 + 1:r * 7 + 6, c * 7 + 1:c * 7 + 6].reshape(-1, 4)
+            v = q[q[:, 3] > 0]
+            if len(v) > 12:
+                g[r, c] = np.median(v, 0)
+    g = np.pad(g, ((1, 1), (1, 1), (0, 0)))
+    v = g[..., 3] > 0
+    g[nd.binary_dilation(v) & ~v] = (*NEG, 255)
+    if noche:
+        g[..., :3] = (g[..., :3] * np.array([.7, .74, .98])).astype(np.uint8)
+    g = g.repeat(e, 0).repeat(e, 1)
+    if noche:                                                 # de noche le brillan los ojos
+        k = e / 7
+        for x, y in ((157, 186), (203, 191)):
+            g[int((y - 77) * k):int((y - 77 + 33) * k), int((x - 91) * k):int((x - 91 + 13) * k)] = (255, 216, 78, 255)
+    return Image.fromarray(g, 'RGBA')
+
+
 def dedo():
-    L = figuras.Fig()
-    p = figuras.piel('palida')
-    L.pinta(L.pol([(-13, 78), (13, 78), (13, 92), (-13, 92)]), '#cf4636', sig=3)
-    L.pinta(L.lin([(-7, 60), (-7, 38)], 9), p, sig=2.4)
-    for i in range(3):
-        L.pinta(L.lin([(1 + i * 6.4, 56), (1 + i * 6, 64)], 7.4), p, sig=2)
-    L.pinta(L.cur([(-13, 58), (0, 61), (17, 60), (16, 72), (12, 80), (-10, 80), (-14, 70)]), p, sig=4, sombra=False, linea=False)
-    L.pinta(L.lin([(-18, 58), (-13, 68), (-4, 70)], 7.4), p, sig=2)
-    L.contorno((24, 31, 60)).img().crop((77, 32, 121, 84)).save('../img/dedo.png', optimize=True)
+    L = Cel(13, 15)
+    p = '#ffcfa2'
+    L.pieza(L.rec(4, 12, 6, 3), '#c63a2c', None)
+    L.pieza(L.rec(3, 1, 2, 8), p, None)
+    L.pieza(L.pol([(3, 6), (8, 6), (8, 7), (11, 7), (11, 11), (10, 12), (4, 12), (1, 9), (1, 8), (3, 8)]), p, (1, 1), k=.86)
+    L.pon(L.rec(3, 4, 2, 5), p)
+    for x, y in ((5, 5), (7, 6), (9, 7)):
+        L.px(x, y, NEG, 1, 3 if x > 5 else 4)
+    L.img(4).save('../img/dedo.png', optimize=True)
 
 
 def icono():
-    n = 144
-    E = Escena(n, n)
-    cielo(E, '#16244a', '#4a78a0', n)
-    luna(E, 72, 66, 62, False)
-    for x, e in ((4, 1.2), (140, 1.2)):
-        for k in range(3):
-            w = (24 - k * 6) * e
-            E.pinta(E.pol([(x - w, 132 - k * 20 * e), (x, 132 - k * 20 * e - 32 * e), (x + w, 132 - k * 20 * e)]), '#25566a')
-    B = figuras.Fig()
-    figuras.lobo_cabeza(B, '#8492ae', '#f0ecf0')
-    import reparto
-    reparto.lengua(B)
-    t = E.img().convert('RGBA')
-    t.alpha_composite(B.contorno().img().crop((27, 0, 171, 126)), (0, 18))
-    t.convert('RGB').resize((432, 432), 0).save('../android/icono.png', optimize=True)
+    from escenarios import Fondo, bosque
+    E = Fondo(36, 3)
+    E.ox = 0
+    E.pon(E.todo(), '#1e345c'), E.pon(E.eli(18, 17, 17, 17), '#2c4a70'), E.pon(E.eli(18, 16, 14.6, 14.6), '#f6e6b0')
+    for x, y, q in ((10, 8, 2), (26, 7, 1.6), (28, 14, 1.4)):
+        E.pon(E.eli(x, y, q, q), '#d8c088')
+    for x in (1, 35):
+        E.pino(x, 36, 1.1, '#26566a')
+    t = E.img(12).crop((0, 0, 432, 432))
+    c = cabeza(12)
+    t.alpha_composite(c, (432 // 2 - c.width // 2 + 4, 46))
+    t.convert('RGB').save('../android/icono.png', optimize=True)
 
 
 if __name__ == '__main__':
