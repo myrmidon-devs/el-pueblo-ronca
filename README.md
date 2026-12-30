@@ -18,11 +18,14 @@ python3 -m http.server 5173    # y abre http://localhost:5173
 | Archivo | Contenido |
 | --- | --- |
 | `motor.js` | Papeles, repartos recomendados y reglas |
-| `dibujos.js` | Todas las ilustraciones, en SVG |
+| `dibujos.js` | Coloca las ilustraciones |
+| `img` | Pixel art del juego |
+| `arte` | Programas que dibujan ese pixel art (Python, numpy, scipy y Pillow) |
+| `bromas.js` | Banco de bromas, también por fechas |
 | `juego.js` | Pantallas, acciones y modo desarrollador |
 | `red.js` | Sala en directo |
 | `mqtt.js` | Conexión entre móviles y cifrado |
-| `letras` | Lilita One y Nunito, con su licencia OFL |
+| `letras` | Young Serif y Figtree, con su licencia OFL |
 | `android` | Generador y comprobador de la APK |
 
 ## Partida en directo

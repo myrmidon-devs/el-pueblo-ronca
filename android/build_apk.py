@@ -32,7 +32,7 @@ from cryptography.x509.oid import NameOID
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 PACKAGE, LABEL = 'es.myrmidongames.elpuebloronca', 'El pueblo ronca'
-VERSION_CODE, VERSION_NAME = 2, '1.1'
+VERSION_CODE, VERSION_NAME = 3, '1.2'
 MIN_SDK, TARGET_SDK = 24, 34
 ICON_PATH = 'res/mipmap-xxxhdpi-v4/ic_launcher.png'
 ICON_ID = 0x7F010000
@@ -297,8 +297,8 @@ def sign_v2(raw, key, cert):
     return entries + block + central + eocd[:16] + u32(cd + len(block)) + eocd[20:]
 
 
-WEB = ['index.html', 'estilo.css', 'dibujos.js', 'motor.js', 'mqtt.js', 'red.js', 'juego.js',
-       'letras/LilitaOne-Regular.ttf', 'letras/Nunito.woff', 'letras/LilitaOne-OFL.txt', 'letras/Nunito-OFL.txt']
+WEB = ['index.html', 'estilo.css', 'dibujos.js', 'bromas.js', 'motor.js', 'mqtt.js', 'red.js', 'juego.js',
+       'letras/YoungSerif.woff', 'letras/Figtree.woff', 'letras/YoungSerif-OFL.txt', 'letras/Figtree-OFL.txt'] + sorted(f'img/{f.name}' for f in (ROOT / 'img').glob('*.png'))
 
 
 def main():
