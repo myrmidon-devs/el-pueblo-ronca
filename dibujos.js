@@ -18,12 +18,15 @@ const VECINOS=['Labriego','Hortelana','Farolera','Panadero','La yaya','El maleta
 const NV=VECINOS.length,hoja=im('vecinos',56*NV,136);
 const av=(i,m)=>lam(`${i%NV*56} ${m?68:0} 56 68`,hoja);
 const vecino=(i,m)=>lam(`${i%NV*56} ${m?68:0} 56 68`,`<ellipse cx="${i%NV*56+28}" cy="${(m?68:0)+63.5}" rx="14" ry="3.500" fill="#0a0d20" opacity=".45"/>`+hoja);
+/* Tres vecinos, cada uno con su móvil encendido en la mano */
+const MOVIL=(x,y,c)=>`<g transform="translate(${x} ${y})" shape-rendering="crispEdges"><path fill="#14111c" d="M1 0h9v1h1v15h-1v1H1v-1H0V1h1z"/><path fill="${c}" d="M2 2h7v11H2z"/><path fill="#fff" d="M3 3h2v4H3z"/><path fill="#8b93b5" d="M4 14h3v1H4z"/></g>`;
+const CUADRILLA=lam('0 0 132 74',[[21,3,3,'#ffd34c'],[4,77,3,'#7ce08a'],[16,38,6,'#6fd6ef']].map(([v,x,y,c])=>`<svg x="${x}" y="${y}" width="56" height="68" viewBox="${v*56} 0 56 68">${hoja}</svg>${MOVIL(x+36.5,y+41,c)}`).join('')).replace('<svg','<svg class="trio"');
 const CORAZON=lam('0 0 32 30',im('corazon',32,30)).replace('<svg','<svg class="cor"');
 /* El pueblo dormido, en capas: fondo, lobo que respira y parpadea, luna con su halo, zetas y farolas que titilan */
 const VILLA=im('pueblo',1024,1024)+[[326,790],[706,790],[504,966]].map(([x,y],i)=>`<circle class="luz" style="animation-delay:-${i*1.3}s" cx="${x}" cy="${y}" r="${i<2?74:44}" fill="url(#luzF)"/>`).join('')
  +`<g class="asoma">${im('pueblo-lobo',354,280,30,226)}<g class="pesta" shape-rendering="crispEdges"><path fill="#827ca4" d="M218 340h36v28h-36zM280 338h28v28h-28z"/><path fill="#1b1528" d="M220 356h32v5h-32zM282 354h24v5h-24z"/></g></g>`;
 const LUCES=`<defs><radialGradient id="luzF"><stop offset="0" stop-color="#ffd976" stop-opacity=".55"/><stop offset="1" stop-color="#ffc04a" stop-opacity="0"/></radialGradient><radialGradient id="luzL"><stop offset=".5" stop-color="#a9c4e8" stop-opacity=".42"/><stop offset="1" stop-color="#7ea2d8" stop-opacity="0"/></radialGradient></defs>`;
-const PORTADA=`<svg viewBox="0 0 1024 1024" class="villa" role="img" aria-label="Un pueblo dormido bajo la luna, con un chucho enorme asomado detrás de las montañas">${LUCES}${VILLA}<circle cx="796" cy="194" r="212" fill="url(#luzL)"/>${im('luna',284,284,654,52)}<g class="zz">${im('pueblo-z',128,196,528,70)}</g></svg>`;
+const PORTADA=`<svg viewBox="0 0 1024 1024" class="villa" role="img" aria-label="Un pueblo dormido bajo la luna, con un chucho enorme asomado detrás de las montañas">${LUCES}${VILLA}<g class="lunaza"><circle cx="796" cy="194" r="212" fill="url(#luzL)"/>${im('luna',284,284,654,52)}</g><g class="zz">${im('pueblo-z',128,196,528,70)}</g></svg>`;
 const PUEBLO=lam('0 218 1024 662',LUCES+VILLA,'Un pueblo dormido, con un chucho enorme asomado a las montañas').replace('<svg','<svg class="villa"');
 const PLAZA=lam('0 0 320 355',im('plaza',320,355),'La plaza del pueblo de noche, con el ayuntamiento, puestos con farolillos y una fuente');
 const AYTO=lam('76 12 168 196',im('plaza',320,355));

@@ -5,7 +5,7 @@ Juego de fiesta de roles ocultos para el móvil, de 6 a 18 jugadores y un narrad
 - Web: https://myrmidongames.es/el-pueblo-ronca/
 - **Crear partida:** cada uno entra con su móvil y un código de 5 letras. Cualquiera se ofrece como narrador, el ayuntamiento reparte los sobres y cada carta sigue siempre en su móvil.
 - **Un solo teléfono:** se pasa de mano en mano para ver las cartas.
-- **Modo desarrollador:** simula una partida entera y enseña todas las ilustraciones.
+- **Modo desarrollador** (en Ajustes, la tuerca de la portada): simula una partida entera y enseña todas las ilustraciones.
 
 ## Probarlo
 
