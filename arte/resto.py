@@ -7,7 +7,6 @@ from escena import Escena, texto, ancho, plaza
 from escena import luna, cielo
 from chibi import Cel, NEG, T
 from vecindario import recorte
-from acechante import acechante
 from molde import TODOS
 
 SUELO = (24, 31, 60)
@@ -19,54 +18,6 @@ def fundir(E, n):
         v = ((k + 1) / n) ** 1.3
         a[E.h - n + k, :, :3] = a[E.h - n + k, :, :3] * (1 - v) + np.array(SUELO) * v
     E.a = a.astype(np.uint8)
-
-
-def portada():
-    W, H = 300, 292
-    A = Escena(W, H)                                          # luna y montes
-    luna(A, 230, 62, 40)
-    for y, c, k, s in ((176, '#2f4a7a', 9, 1), (196, '#28406e', 7, 2)):
-        r = np.random.default_rng(s)
-        A.pinta(A.cur([(-30, y), (50, y - 26), (150, y - 6), (240, y - 30), (330, y - 8), (330, 330), (-30, 330)]), c, vol=.2, tex=.5)
-        for i in range(k * 2):
-            x, e, q = r.uniform(0, W), r.uniform(.5, .9), y - 8 + r.uniform(-6, 10)
-            for j in range(3):
-                w = (13 - j * 3.4) * e
-                A.pinta(A.pol([(x - w, q - j * 11 * e), (x, q - j * 11 * e - 18 * e), (x + w, q - j * 11 * e)]), c, tex=.8, vol=.6)
-    A.png('../img/portada1.png')
-    acechante().img().save('../img/portada2.png', optimize=True)                    # el chucho asomado
-    E = Escena(W, H)                                          # el pueblo
-    E.pinta(E.cur([(-30, 206), (40, 196), (150, 206), (260, 192), (330, 200), (330, 330), (-30, 330)]), '#5f8a6a', vol=.2, tex=.9)
-    for x, y, e, c, s in ((10, 212, .9, '#2f7f86', 1), (288, 206, 1, '#2f7f86', 2), (206, 204, .8, '#2a6f7c', 4), (106, 206, .7, '#2a6f7c', 6)):
-        E.arbol(x, y, e, c, s)
-    # iglesia
-    x, y = 158, 222
-    E.pinta(E.rec(x - 16, y - 88, 32, 88), '#cdbb98', vol=.4, tex=.6)
-    for i, k in enumerate(np.arange(y - 86, y - 4, 8)):
-        for a, s in ((x - 16, 1), (x + 16, -1)):
-            w = 8 if i % 2 else 5
-            E.pinta(E.rec(a if s > 0 else a - w, k, w, 6.6), '#aaa09c', vol=.5)
-    E.ventana(x - 6, y - 72, 12, 16, True, True, 34), E.pinta(E.cur([(x - 4, y - 60), (x - 3, y - 67), (x, y - 70), (x + 3, y - 67), (x + 4, y - 60)]), '#a8703f')
-    E.pinta(E.eli(x, y - 40, 10, 10), '#6b4028'), E.emite(E.eli(x, y - 40, 7.8, 7.8), '#ffe6a6'), E.plano(E.lin([(x, y - 40), (x, y - 45)], 1.4) | E.lin([(x, y - 40), (x + 4, y - 38)], 1.4), '#3a2230'), E.luz(x, y - 40, 34, .5)
-    E.tejado(E.pol([(x - 23, y - 86), (x - 12, y - 98), (x - 1.6, y - 124), (x + 1.6, y - 124), (x + 12, y - 98), (x + 23, y - 86)]), '#a5402f')
-    E.pinta(E.rec(x - 1, y - 137, 3, 14), '#f0b030'), E.pinta(E.rec(x - 5, y - 133, 11, 3), '#f0b030')
-    for x, y, w, h, t, m, on in ((84, 226, 46, 34, '#a5402f', '#d9c4a0', (1, 0)), (184, 226, 50, 36, '#c9762c', '#dccaa6', (1, 1)), (244, 224, 44, 34, '#7a3a64', '#cfae8c', (0, 1))):
-        E.casa(x, y, w, h, t, m, on, 7)
-    E.adoquin(E.cur([(-30, 256), (60, 238), (150, 244), (250, 236), (330, 246), (330, 330), (-30, 330)]), '#8b90a8')
-    for x, y, w, h, t, m, on in ((16, 262, 52, 38, '#3f5f94', '#d6b89a', (1, 1)), (122, 264, 54, 40, '#a5402f', '#dfd0ae', (1, 0)), (232, 262, 54, 40, '#2f8088', '#d9c4a0', (1, 1))):
-        E.casa(x, y, w, h, t, m, on, 7)
-    E.farola(97, 270, 48), E.farola(206, 270, 48)
-    for k in ((8, 268), (74, 272), (184, 272), (292, 270)):
-        E.mata(*k)
-    x, q = 259, 196                                           # gato en el tejado
-    E.pinta(E.cur([(x - 9, q), (x - 8, q - 6), (x, q - 8), (x + 6, q - 6), (x + 6, q)]), '#4a4460'), E.pinta(E.eli(x - 9, q - 8, 4.6, 4), '#4a4460')
-    E.pinta(E.pol([(x - 13, q - 10), (x - 12, q - 15), (x - 9, q - 11)]), '#4a4460'), E.pinta(E.pol([(x - 9, q - 11), (x - 6, q - 15), (x - 5, q - 10)]), '#4a4460')
-    E.emite(E.rec(x - 12, q - 9, 1, 2) | E.rec(x - 8, q - 9, 1, 2), '#ffd35c'), E.pinta(E.lin([(x + 6, q - 3), (x + 11, q - 8), (x + 9, q - 14)], 2.4), '#4a4460')
-    E.iluminar(), fundir(E, 34)
-    E.png('../img/portada3.png')
-    t = Image.new('RGBA', (W, H), (18, 26, 54, 255))
-    t.alpha_composite(A.img()), t.alpha_composite(Image.open('../img/portada2.png').convert('RGBA'), (0, 84)), t.alpha_composite(E.img())
-    return t
 
 
 def oficina():
@@ -146,7 +97,7 @@ def astros():
     for s in (-1, 1):
         for k, y in ((-3, 30), (-2, 31), (-1, 32), (0, 32), (1, 32), (2, 31), (3, 30)):
             E.px(32 + s * 7 + k, y, '#5a3a30')
-    E.plano(E.eli(32, 40, 2, 2.6), '#5a3a30'), E.contorno((70, 60, 90)).img().save('../img/luna.png', optimize=True)
+    E.plano(E.eli(32, 40, 2, 2.6), '#5a3a30')  # la luna sale de pueblo.py
     S = Escena(64, 64)
     for k in range(12):
         a = k * np.pi / 6
@@ -269,10 +220,10 @@ def icono():
 
 if __name__ == '__main__':
     dedo(), icono()
-    a = portada(); b = oficina().convert('RGBA'); cielos(); astros(); sobre()
+    b = oficina().convert('RGBA'); cielos(); astros(); sobre()
     p = plaza().png('../img/plaza.png')
     t = Image.new('RGBA', (300 * 2 + 320, 360), (18, 26, 54, 255))
-    t.alpha_composite(a, (0, 0)), t.alpha_composite(b, (300, 0)), t.alpha_composite(p, (600, 0))
+    t.alpha_composite(b, (300, 0)), t.alpha_composite(p, (600, 0))
     for i, n in enumerate(('luna', 'sol', 'sobre', 'lacre', 'corazon')):
         t.alpha_composite(Image.open(f'../img/{n}.png').convert('RGBA'), (300 + [0, 64, 130, 0, 50][i], 225 + [0, 0, 0, 66, 66][i]))
     t.resize((1840, 720), 0).save('/tmp/resto.png')
