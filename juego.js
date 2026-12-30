@@ -46,7 +46,7 @@ function empezar(pl,net){
  S.H=[];S.v='game';noche(S.G);pinta_(true);
 }
 /* Lo que ven los demás: nunca incluye nada secreto de la noche */
-function pubDe(g){const t=g.t,c=['debate','voto'].includes(g.fase);return{luego:g.luego,fase:g.fase==='tiro'?'news':g.fase,noche:g.noche,muertos:g.pl.filter(p=>!p.alive).map(p=>({id:p.id,r:p.role})),rev:g.rev!==false,txt:g.txt||null,news:g.news.map(x=>({id:g.pl[x.i].id,por:x.por})),alc:g.alc==null?null:g.pl[g.alc].id,fin:g.fin,love:g.fase==='fin'&&g.love?g.love.map(i=>g.pl[i].id):null,t:c?{left:Math.round(t.left),run:!!t.end,k:t.k||0}:null}}
+function pubDe(g){const t=g.t,c=['debate','voto'].includes(g.fase);const id=i=>g.pl[i].id;return{voto:g.fase==='voto'&&g.net?{k:claveVoto(g),c:g.cand?g.cand.map(id):null}:null,papeletas:g.papeletas?g.papeletas.map(x=>({de:id(x.de),a:id(x.a)})):null,luego:g.luego,fase:g.fase==='tiro'?'news':g.fase,noche:g.noche,muertos:g.pl.filter(p=>!p.alive).map(p=>({id:p.id,r:p.role})),rev:g.rev!==false,txt:g.txt||null,news:g.news.map(x=>({id:g.pl[x.i].id,por:x.por})),alc:g.alc==null?null:g.pl[g.alc].id,fin:g.fin,love:g.fase==='fin'&&g.love?g.love.map(i=>g.pl[i].id):null,t:c?{left:Math.round(t.left),run:!!t.end,k:t.k||0}:null}}
 
 /* ---------- Partida en directo ---------- */
 function fallo(e){return e&&e.code==='invalid_argument'?'Tu cuenta puede mirar, pero no jugar. Quien creó el juego tiene que invitarte con permiso de edición.':'No se ha podido conectar. Prueba otra vez en un momento.'}
@@ -95,7 +95,7 @@ function evalua(){
   }
  }
  if(capa?.ens&&g.pub?.rev!==false)capa=null;
- if(S.v==='game'&&antes.startsWith('game')){if(S.G.fase==='news'&&!S.G.rev){const k=RED.gente.filter(p=>p.ens===S.ronda).map(p=>p.id).join();if(evalua.e!==k){evalua.e=k;pinta_()}}return}
+ if(S.v==='game'&&antes.startsWith('game')){if(S.G.fase==='news'&&!S.G.rev){const k=RED.gente.filter(p=>p.ens===S.ronda).map(p=>p.id).join();if(evalua.e!==k){evalua.e=k;pinta_()}}if(S.G.fase==='voto'){const k=JSON.stringify(papeletas(S.G));if(evalua.v!==k){evalua.v=k;pinta_()}}return}
  if(S.v==='sobre'&&antes.startsWith('sobre'))return;
  pinta_(antes!==S.v+S.ronda+(g.pub?.fase||'')+(g.pub?.rev===false?1:''));
  if(S.v==='sala')RED.gente.forEach(p=>vistos.add(p.id));
@@ -154,11 +154,12 @@ const amorNota=()=>{const g=G();return g.love&&g.pl[g.love[0]].alive?`<p class="
 const reloj=m=>`<div class="reloj"><div class="clock" id="clk" role="timer">0:00</div>${m?`<div class="row">${btn('menos','−30 s')}${btn('play',G().t.end?'Pausa':'Empezar')}${btn('mas','+30 s')}</div>`:''}</div>`;
 const corro=a=>`<div class="corro">${a.join('')}</div>`;
 const foco=l=>`<div class="foco">${l.map(p=>`<div><span class="luz"></span>${av(p.av)}<b>${esc(p.name)}</b>${p.i?`<i>${p.i}</i>`:''}</div>`).join('')}</div>`;
+const urna=(l,n,a)=>l?.length?det('urna','Quién ha votado a quién',l.map(x=>`<div>${a(x.de)}<b>${n(x.de)}</b><span>${n(x.a)}</span></div>`).join(''),'papel sheet'):'';
 const confeti=`<div class="conf">${Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;background:${ROPA[i%9]};animation-delay:-${(i*.53)%3.4}s"></i>`).join('')}</div>`;
 const pareja=(a,b)=>`<div class="par">${av(a)}${CORAZON}${av(b)}</div>`;
 const finLista=l=>`<div class="papel lista"><h3>Quién era quién</h3>${l.map(p=>`<div class="${p.m?'dead':''}">${av(p.av,p.m)}<b>${esc(p.name)}</b><span>${p.n}${p.t?TORTO:''}</span></div>`).join('')}</div>`;
-const fichas=(n,c)=>{const d=baraja(Math.max(n,MIN),c);return`<div class="fichas">${Object.keys(R).map(r=>[r,d.filter(x=>x===r).length]).filter(x=>x[1]).map(([r,k])=>`<span><span class="mini">${mini(r)}</span>${k} × ${R[r].n}</span>`).join('')}</div>`};
-function panelCfg(n){const c=cfg(),ok=cfgOk(Math.max(n,MIN),c);return`<div class="papel"><h3>${n<MIN?`Reparto para ${MIN}, el mínimo`:S.cfg?`Vuestro reparto para ${n}`:`Reparto recomendado para ${n}`}</h3>${fichas(n,c)}${n>=MIN&&!ok?'<p class="err">Así no cuadra: sobran papeles o los chuchos llegan a la mitad.</p>':''}</div>`+(n>=MIN?det('cfg','Cambiar los papeles',`<div class="row"><b class="f">Chuchos Hambrientos</b>${btn('lob','−','b redondo','data-d="-1" aria-label="Un chucho menos"')}<b>${c.lobos}</b>${btn('lob','+','b redondo','data-d="1" aria-label="Un chucho más"')}</div>${ESP.map(r=>`<div class="row"><b class="f">${R[r].n}</b>${btn('esp',c.esp.includes(r)?'Quitar':'Añadir','b',`data-r="${r}" aria-label="${c.esp.includes(r)?'Quitar':'Añadir'} ${R[r].n}"`)}</div>`).join('')}${S.cfg?btn('reco','Volver al recomendado','plano'):''}`):'')}
+const fichas=(n,c)=>{const d=baraja(Math.max(n,MIN),c);return`<div class="fichas">${Object.keys(R).map(r=>[r,d.filter(x=>x===r).length]).filter(x=>x[1]).map(([r,k])=>`<span><span class="mini">${mini(r)}</span>${k>1?`Los ${k} ${r==='lobo'?'Chuchos':'Cazurros'}`:R[r].n}</span>`).join('')}</div>`};
+function panelCfg(n){const c=cfg(),ok=cfgOk(Math.max(n,MIN),c);return`<div class="papel"><h3>${n<MIN?`Reparto para ${MIN}, el mínimo`:S.cfg?`Vuestro reparto para ${n}`:`Reparto recomendado para ${n}`}</h3>${fichas(n,c)}${n>=MIN&&!ok?'<p class="err">Así no cuadra: sobran papeles o los chuchos llegan a la mitad.</p>':''}</div>`+(n>=MIN?det('cfg','Cambiar los papeles',`<div class="row"><b class="f">Chuchos</b>${btn('lob','−','b redondo','data-d="-1" aria-label="Un chucho menos"')}<b>${c.lobos}</b>${btn('lob','+','b redondo','data-d="1" aria-label="Un chucho más"')}</div>${ESP.map(r=>`<div class="row"><b class="f">${R[r].n}</b>${btn('esp',c.esp.includes(r)?'Quitar':'Añadir','b',`data-r="${r}" aria-label="${c.esp.includes(r)?'Quitar':'Añadir'} ${R[r].n}"`)}</div>`).join('')}${S.cfg?btn('reco','Volver al recomendado','plano'):''}`):'')}
 const vuelo=n=>`<div class="vuelo">${Array.from({length:n},(_,i)=>`<i style="--x:${(i%5-2)*72}px;--y:${70+Math.floor(i/5)*46}px;--r:${(i*47)%60-30}deg;animation-delay:${i*.13}s">${SOBRE('')}</i>`).join('')}</div>`;
 const gentio=l=>`<div class="gentio">${l.map(p=>`<div class="${p.nuevo?'nuevo':''}">${p.b||''}${vecino(p.a)}<span class="${p.i==='Narrador'?'jefe':p.i?'yo':''}">${esc(p.name)}${p.i==='Narrador'?'<i>Narrador</i>':''}</span></div>`).join('')}</div>`;
 const plaza=(l,x='')=>`<div class="plaza">${l.map(p=>`<div class="vec ${p.nuevo?'nuevo':''}">${p.b||''}${av(p.a)}<span>${esc(p.name)}</span>${p.i?`<i>${p.i}</i>`:''}</div>`).join('')}${x}</div>`;
@@ -219,10 +220,11 @@ const V={
   if(cae){const n=p.muertos.length-1,ya=yo()?.ens===g.ronda,u=p.noche===1,c=r==='cazurro'&&u;
    t=madera(ya?'Ya te han visto':'Te han eliminado',ya?'Ahora manda el narrador':'Enséñales quién eres')+foco([{av:g.avs[S.net.pid],name:S.net.name}])+dice(ya?'Todo el pueblo sabe ya quién eras. En cuanto el narrador continúe, serás un fantasma.':esc([brYo('tu_'+cae.por,n),u&&!c?brYo('tu1'):'',brYo(c?'tu_cazurro1':'tu_'+r,n)].filter(Boolean).join(' ')))+(ya?'':nota('El pueblo entero está mirándote. Pulsa el botón y gira el móvil para que vean tu carta.'))}
   else if(pend){const l=p.news.map(x=>({av:g.avs[x.id],name:nomId(x.id)})),v=l.length>1;t=madera(v?'Han caído…':'Ha caído '+esc(l[0].name),v?lista(l.map(x=>esc(x.name))):'')+foco(l)+dice(esc(p.txt?.a||''))+nota(v?'Todos atentos: van a enseñar sus cartas.':`Todos mirando a ${esc(l[0].name)}: va a enseñar su carta.`)}
-  else if(f==='news'){const l=p.news.map(x=>({name:nomId(x.id),av:g.avs[x.id],n:rolR(x.id).n}));t=madera(l.length?(l.length>1?'Han caído':'Ha caído'):p.txt&&p.noche&&p.luego==='noche'?'Hoy no se va nadie':'Hoy no falta nadie')+caidos(l,corro(viv.slice(0,10).map(id=>avId(id))))+dice(esc((l.length?p.txt?.b:p.txt?.a)||''))}
+  else if(f==='news'){const l=p.news.map(x=>({name:nomId(x.id),av:g.avs[x.id],n:rolR(x.id).n}));t=madera(l.length?(l.length>1?'Han caído':'Ha caído'):p.txt&&p.noche&&p.luego==='noche'?'Hoy no se va nadie':'Hoy no falta nadie')+caidos(l,corro(viv.slice(0,10).map(id=>avId(id))))+dice(esc((l.length?p.txt?.b:p.txt?.a)||''))+urna(p.papeletas,id=>esc(nomId(id)),id=>avId(id))}
   if(f==='alcalde'||f==='heredero')t=hero('alcalde',f==='alcalde'?'Elegid Alcalde':'El Alcalde ha caído')+dice(f==='alcalde'?'Su voto valdrá doble. Prometed lo que haga falta, como siempre.':'Está nombrando heredero. Es el momento de hacerle la pelota.');
   if(f==='debate')t=madera('A debatir')+reloj()+corro(viv.slice(0,12).map(id=>avId(id)))+dice(esc(brYo('debate',p.noche)));
-  if(f==='voto')t=madera('A votar')+reloj()+corro(viv.slice(0,12).map(id=>avId(id)))+dice(esc(brYo('senala',p.noche)));
+  if(f==='voto'){const vo=p.voto,mio=vo&&yo()?.vk===vo.k?yo().voto:null,ya=vo?RED.gente.filter(x=>x.vk===vo.k&&x.voto&&viv.includes(x.id)).length:0,puede=vo&&r&&!m,op=viv.filter(id=>id!==S.net.pid&&(!vo?.c||vo.c.includes(id)));
+   t=madera(vo?.c?'Desempate':'A votar',`Han votado ${ya} de ${viv.length}`)+reloj()+(puede?dice(mio?`Tu voto es para <b>${esc(nomId(mio))}</b>. Puedes cambiarlo hasta que el narrador cierre la votación.`:esc(brYo('votamovil',p.noche)))+`<div class="picks">${op.map(id=>btn('mivoto',`${avId(id)}<span>${esc(nomId(id))}</span>`,'vec'+(mio===id?' on':''),`data-i="${esc(id)}" aria-pressed="${mio===id}"`)).join('')}</div>`+(p.alc===S.net.pid?nota('Tienes la vara de mando: tu voto vale doble.'):''):corro(viv.slice(0,12).map(id=>avId(id)))+dice('El pueblo está votando en sus móviles.'))}
   if(f==='fin'){const F=FIN[p.fin];t=confeti+hero(F[2],F[0])+dice(esc(br('fin_'+p.fin)))+finLista(g.orden.map(id=>({name:nomId(id),av:g.avs[id],n:rolR(id).n,t:p.love?.includes(id),m:mu(id)})))}
   if(!r)t=nota('Has llegado con la partida empezada. Mira, aprende y entra en la siguiente.')+t;else if(m&&!pend&&f!=='fin')t=nota('Has caído. Ahora eres un fantasma: puedes mirar, pero no chivarte.')+t;
   return`${top_('Narra '+esc(nomId(g.narr)),'salirred')}<main>${t}${f==='fin'?'':det('pue',`El pueblo: ${viv.length} en pie`,g.orden.map(id=>{const x=(p.muertos||[]).find(y=>y.id===id);return`<div class="${x?'dead':''}">${avId(id,!!x)}<b>${esc(nomId(id))}</b><span>${x?(pend&&p.news.some(y=>y.id===id)?'¿…?':rolR(x.id).n):''}${p.alc===id?ALCA:''}</span></div>`}).join(''),'papel sheet')}</main>${cae?`<div class="bar">${btn('ensenar',yo()?.ens===g.ronda?'Enseñarla otra vez':'Enseñar quién soy',yo()?.ens===g.ronda?'plano':'b go')}</div>`:r&&f!=='fin'?`<div class="bar">${btn('micartared','Ver mi carta','b go')}</div>`:''}`},
@@ -251,12 +253,16 @@ const V={
     +l.map(i=>btn('show',`Enseñar ${g.net?'aquí ':''}la carta de ${nom(i)}`,g.net?'plano':'b',`data-i="${i}" data-era="1"`)).join('');
    b=btn('revela',g.luego==='dia'?'Ya la hemos visto: continúa el día':'Ya la hemos visto: continúa','b '+(!g.net||k===l.length?'go':''))}
   else if(g.fase==='news'){const h=g.news.length;
-   t=madera(h?(h>1?'Han caído':'Ha caído'):g.luego==='noche'?'Hoy no se va nadie':'Hoy no falta nadie')+caidos(g.news.map(x=>({...P(x.i),n:rolG(x.i).n})),corro(viv.slice(0,10).map(i=>av(P(i).av))))+lee(esc(h?g.txt.b:g.txt.a))+(!h&&g.aviso?nota('Solo para ti: '+esc(g.aviso)):'')+(h?nota('Los que han caído ya no hablan ni votan.'):'');b=btn('sigue',g.tiros.length?'Turno del Escopetas':g.luego==='noche'?'Mandar al pueblo a dormir':'Continuar con el día','b go')}
+   t=madera(h?(h>1?'Han caído':'Ha caído'):g.luego==='noche'?'Hoy no se va nadie':'Hoy no falta nadie')+caidos(g.news.map(x=>({...P(x.i),n:rolG(x.i).n})),corro(viv.slice(0,10).map(i=>av(P(i).av))))+lee(esc(h?g.txt.b:g.txt.a))+(!h&&g.aviso?nota('Solo para ti: '+esc(g.aviso)):'')+(h?nota('Los que han caído ya no hablan ni votan.'):'')+urna(g.papeletas,nom,i=>av(P(i).av));b=btn('sigue',g.tiros.length?'Turno del Escopetas':g.luego==='noche'?'Mandar al pueblo a dormir':'Continuar con el día','b go')}
   if(g.fase==='tiro'){const i=g.tiros[0];t=hero('escopetas',R.escopetas.n,'Es '+nom(i))+lee(`${nom(i)}, eras el Escopetas. Antes de irte, dispara. ¿A quién te llevas?`)+picks('tiro',viv);b=btn('tiro','¡Pum!','b go',g.sel==null&&viv.length?'disabled':'')}
   if(g.fase==='heredero'){t=hero('alcalde','El Alcalde ha caído','Era '+nom(g.alc))+lee(`${nom(g.alc)} ha caído. ${esc(br('heredero',g.noche))}`)+picks('h',viv);b=btn('hereda','Nombrar heredero','b go',g.sel==null?'disabled':'')}
   if(g.fase==='alcalde'){t=hero('alcalde','Elegid Alcalde')+lee(esc(br('alcalde',g.noche)))+picks('a',viv)+nota('El voto del Alcalde vale doble todo el juego.');b=btn('alcalde','Nombrar Alcalde','b go',g.sel==null?'disabled':'')+btn('sinalc','Jugar sin Alcalde','plano')}
   if(g.fase==='debate'){t=madera('A debatir')+reloj(1)+corro(viv.slice(0,12).map(i=>av(P(i).av)))+lee(esc(br('debaten',g.noche)))+amorNota();b=btn('avotar','Pasar a la votación','b go')}
-  if(g.fase==='voto'){const l=lider(g);t=madera('A votar')+lee(esc(br('votad',g.noche)))+reloj(1)+`<p style="font-weight:800">Toca un nombre por cada voto que reciba.${g.alc!=null?` El del Alcalde (${nom(g.alc)}) suma dos.`:''}</p><div class="voto">${viv.map(i=>`<div>${btn('voto',`${av(P(i).av)}<span>${nom(i)}</span><i>${g.votos[i]||0}</i>`,'b n'+(l.i===i||(l.empate||[]).includes(i)?' max':''),`data-i="${i}" data-d="1"`)}${btn('voto','−','b redondo',`data-i="${i}" data-d="-1" aria-label="Quitar un voto a ${nom(i)}"`)}</div>`).join('')}</div>`+(l.empate?nota('Hay empate. Votad otra vez entre los empatados o no echéis a nadie.'):'')+amorNota();b=(l.i!=null?btn('echar','Echar a '+nom(l.i),'b go'):'')+btn('nadie','Hoy no se echa a nadie',l.i!=null?'plano':'b')}
+  if(g.fase==='voto'){const l=lider(g),tot=recuento(g),pap=papeletas(g),faltan=viv.filter(i=>!pap.some(x=>x.de===i)),op=g.cand?g.cand.filter(i=>P(i).alive):viv;
+   t=madera(g.cand?'Desempate':'A votar',g.net?`Han votado ${pap.length} de ${viv.length}`:'')+lee(esc(br(g.net?'votadmovil':'votad',g.noche)))+reloj(1)
+    +(g.net?nota(faltan.length?`Falta${faltan.length>1?'n':''}: ${lista(faltan.map(nom))}.`:'Ya han votado todos.'):'')
+    +`<p style="font-weight:800">${g.net?'Los votos entran solos. Si alguien no puede votar en su móvil, súmalo tú tocando el nombre.':'Toca un nombre por cada voto que reciba.'}${g.alc!=null?(g.net?` El de ${nom(g.alc)} ya cuenta doble.`:` El del Alcalde (${nom(g.alc)}) suma dos.`):''}</p><div class="voto">${op.map(i=>`<div>${btn('voto',`${av(P(i).av)}<span>${nom(i)}${pap.some(x=>x.a===i)?`<small>${lista(pap.filter(x=>x.a===i).map(x=>nom(x.de)))}</small>`:''}</span><i>${tot[i]||0}</i>`,'b n'+(l.i===i||(l.empate||[]).includes(i)?' max':''),`data-i="${i}" data-d="1"`)}${btn('voto','−','b redondo',`data-i="${i}" data-d="-1" aria-label="Quitar un voto a ${nom(i)}" ${g.votos[i]?'':'disabled'}`)}</div>`).join('')}</div>`+(l.empate?nota('Hay empate. Repetid la votación solo entre los empatados o no echéis a nadie.'):'')+amorNota();
+   b=(l.i!=null?btn('echar','Echar a '+nom(l.i),g.net&&faltan.length?'b':'b go'):l.empate?btn('desempate','Desempatar',g.net&&faltan.length?'b':'b go'):'')+btn('nadie','Hoy no se echa a nadie',l.i!=null||l.empate?'plano':'b')}
   if(g.fase==='fin'){const f=FIN[g.fin];cab='Fin';t=confeti+hero(f[2],f[0])+lee(esc(br('fin_'+g.fin)))+finLista(g.pl.map((p,i)=>({...p,n:rolG(i).n,t:g.love?.includes(i),m:!p.alive})));b=btn('otra',g.net?'Otra: volver todos a la sala':'Otra con los mismos','b go')}
   }
   return`${top_(cab,g.net?'salirred':'home')}<main>${t}${g.fase==='fin'?'':chuleta()}</main><div class="bar">${b}${S.H.length&&g.fase!=='fin'?btn('undo','Deshacer el último paso','plano'):''}</div>`}
@@ -302,12 +308,13 @@ const Acc={
  cura:()=>{G().N.cura=!G().N.cura;pinta_()},
  paso:()=>muta(g=>{if(g.N.s[g.N.i]==='celestino')g.love=g.N.sel.celestino;if(++g.N.i>=g.N.s.length){g.desp=false;amanece(g)}}),
  sigue:()=>muta(g=>{g.desp=true;sigue(g)}),
- tiro:()=>muta(g=>{g.tiros.shift();g.news=[];g.aviso='';if(g.sel!=null){mata(g,g.sel,'tiro');g.fase='news';cuenta(g)}else sigue(g)}),
+ tiro:()=>muta(g=>{g.papeletas=null;g.tiros.shift();g.news=[];g.aviso='';if(g.sel!=null){mata(g,g.sel,'tiro');g.fase='news';cuenta(g)}else sigue(g)}),
  hereda:()=>muta(g=>{g.alc=g.sel;sigue(g)}),alcalde:()=>muta(g=>{g.alc=g.sel;g.alcHecho=true;debate(g)}),sinalc:()=>muta(g=>{g.alcHecho=true;debate(g)}),
- avotar:()=>muta(votar),
+ avotar:()=>muta(g=>votar(g)),desempate:()=>muta(g=>votar(g,lider(g).empate)),
+ mivoto:d=>{const v=RED.g.pub.voto;if(!v)return;envia(docP(S.net.code+'/gente/'+S.net.pid).update({voto:d.i,vk:v.k}))},
  voto:d=>{const v=G().votos;v[d.i]=Math.max(0,(v[d.i]||0)+ +d.d);pinta_()},
- echar:()=>muta(g=>{g.news=[];g.aviso='';mata(g,lider(g).i,'voto');g.luego='noche';g.fase='news';cuenta(g)}),
- nadie:()=>muta(g=>{g.news=[];g.aviso='';g.luego='noche';g.fase='news';cuenta(g)}),
+ echar:()=>muta(g=>{const x=lider(g).i;g.papeletas=papeletas(g);g.news=[];g.aviso='';mata(g,x,'voto');g.luego='noche';g.fase='news';cuenta(g)}),
+ nadie:()=>muta(g=>{g.papeletas=papeletas(g);g.news=[];g.aviso='';g.luego='noche';g.fase='news';cuenta(g)}),
  otra:()=>{const n=S.G.net;S.G=null;S.H=[];if(!n)return ir('crear');envia(docP(S.net.code).set({...RED.g,estado:'sala',narr:null,cartas:{},t:Date.now(),pub:{fase:''}}))},
  play:()=>{const t=G().t;if(t.end){t.left=Math.max(0,(t.end-Date.now())/1000);t.end=0}else{if(t.left<=0)t.left=30;t.end=Date.now()+t.left*1000;sonido()}t.k=(t.k||0)+1;pinta_()},
  menos:()=>tiempo(-30),mas:()=>tiempo(30),
@@ -363,7 +370,9 @@ function pasoDev(){
  else if(g.fase==='news')guion.push(()=>{},Acc.sigue);
  if(['tiro','heredero','alcalde'].includes(g.fase)){if(v.length)pon(()=>g.sel=uno_(v));guion.push(Acc[{tiro:'tiro',heredero:'hereda',alcalde:'alcalde'}[g.fase]])}
  if(g.fase==='debate')guion.push(Acc.play,()=>{},Acc.avotar);
- if(g.fase==='voto'){const m=v.filter(esMalo),x=g._x??=azar(3)&&m.length?uno_(m):uno_(v);guion.push(Acc.play);for(let i=0;i<3;i++)pon(()=>{g.votos[x]=(g.votos[x]||0)+Math.ceil(v.length/5);const o=uno_(v.filter(j=>j!==x));if(o!=null&&!i)g.votos[o]=1});guion.push(Acc.echar)}
+ if(g.fase==='voto'){const m=v.filter(esMalo),c=g.cand||v,x=g._x??=azar(3)&&m.some(i=>c.includes(i))?uno_(m.filter(i=>c.includes(i))):uno_(c),k=claveVoto(g),n=Math.ceil(v.length/3);guion.push(Acc.play);
+  for(let i=0;i<3;i++)guion.push(()=>v.slice(i*n,(i+1)*n).forEach((j,q)=>{const o=j===x||(q===1&&v.length>5)?uno_(c.filter(y=>y!==j)):x;if(o!=null)RED.db.doc('partidas/DEMO/gente/'+P(j).id).update({voto:P(o).id,vk:k})}));
+  guion.push(()=>{},()=>{const l=lider(g);l.i!=null?Acc.echar():l.empate&&g.cand==null?Acc.desempate():Acc.nadie()})}
  if(g.fase==='fin'){DEV.pausa=true;return pintaDev()}
  capa=null;const i=Math.min(g._d||0,guion.length-1);
  if(i===guion.length-1){g._d=0;if(g.fase==='voto')delete g._x;guion[i]()}else{g._d=i+1;guion[i]()}
