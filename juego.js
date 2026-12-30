@@ -3,13 +3,20 @@ const PUEBLOS=['Villarronca de Abajo','Bostezo de Arriba','Siesta del Monte','Va
 const WEB='https://myrmidongames.es/el-pueblo-ronca/';
 const $=i=>document.getElementById(i),app=$('app');
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const NUEVO={v:'home',names:[],cfg:null,mode:'uno',narr:'',msg:'',join:null,seat:null,open:false,pass:0,G:null,H:[],net:null,quiero:null,nombre:'',pueblo:'',ronda:0,paso:'',noventa:0,ab:{}};
+const NUEVO={v:'home',names:[],cfg:null,mode:'uno',narr:'',msg:'',join:null,seat:null,open:false,pass:0,G:null,H:[],net:null,quiero:null,nombre:'',pueblo:'',ronda:0,caras:{},paso:'',noventa:0,ab:{}};
 let S,capa=null,MT=null,tRep=0;
 const VELS=[[.5,'Tranquila'],[1,'Normal'],[2.5,'Rápida'],[6,'Turbo']],DEV={on:false,n:14,vel:1,pausa:false,id:0,antes:null};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const G=()=>S.G,P=i=>S.G.pl[i],nom=i=>esc(P(i).name),vivos=()=>G().pl.map((p,i)=>i).filter(i=>P(i).alive),de=r=>vivos().filter(i=>P(i).role===r),esMalo=i=>!!R[P(i).role].malo;
 const lista=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
 const yo=()=>S.net&&RED.gente.find(p=>p.id===S.net.pid),soyNarr=()=>!!(S.net&&RED.g&&RED.g.narr===S.net.pid),nomId=id=>RED.g.nombres?.[id]||RED.gente.find(p=>p.id===id)?.name||'Alguien',avId=(id,m)=>av(RED.g.avs?.[id]??RED.gente.find(p=>p.id===id)?.a??0,m);
+/* Aspecto de cada jugador con un solo teléfono: se le asigna uno libre al apuntarse y luego lo puede cambiar */
+const caras=()=>{
+ if(S.mode!=='uno')return S.names.map((_,i)=>i);
+ const c=S.caras||(S.caras={}),u=new Set();
+ S.names.forEach(n=>{if(c[n]!=null&&u.has(c[n]))delete c[n];if(c[n]!=null)u.add(c[n])});
+ return S.names.map(n=>{if(c[n]==null){let k=0;while(u.has(k)&&k<NV-1)k++;c[n]=k;u.add(k)}return c[n]});
+};
 const cuantos=()=>S.v==='sala'?RED.gente.length-(RED.g?.narr?1:0):S.names.length;
 const cfg=()=>S.cfg||recom(Math.max(MIN,Math.min(MAX,cuantos())));
 const calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -39,7 +46,13 @@ function pinta_(arriba){
  if(S.net&&S.G&&S.G.net)publica(S.net.code,pubDe(S.G));
  if(!DEV.on)LS.set('ronca2',S);tic();
 }
-function pintaCapa(){$('capa').innerHTML=!capa?'':capa.r?`<div class="full"><div class="${capa.v?'':'voltea'}">${carta(capa.r,capa.quien,capa.el)}</div><div class="bar">${capa.ens?btn(capa.acc,capa.b,'b go')+btn(verTexto?'verfoto':'verrol',verTexto?'Volver a la foto':'Ver qué hace','plano'):barraCarta(capa.acc||'nocapa',capa.b||'Esconder',capa.el)}</div></div>`:`<div class="full"><h2 style="text-align:center">${capa.t}</h2><p style="text-align:center">${capa.p}</p>${capa.x}${btn('nocapa','Me quedo','plano')}</div>`}
+/* Elegir personaje: solo el aspecto; el papel siempre sale del sobre */
+function elector(){
+ const red=capa.elige==='red',l=red?RED.gente:caras().map((a,i)=>({a,id:i,name:S.names[i]})),mi=red?S.net.pid:capa.elige,a=l.find(p=>p.id===mi)?.a??0;
+ return`<div class="full elector"><h2>${red?'¿Quién eres en el pueblo?':'¿Quién es '+esc(S.names[mi])+'?'}</h2><div class="yoSoy">${vecino(a)}<div><h3>${VECINOS[a]}</h3><p>Es solo tu aspecto. Tu papel saldrá del sobre, al azar.</p></div></div>
+ <div class="trajes">${VECINOS.map((n,i)=>{const o=l.find(p=>p.a===i&&p.id!==mi);return btn('ponme',`${av(i)}<span>${o?esc(o.name):n}</span>`,'vec'+(i===a?' on':''),`data-i="${i}" aria-pressed="${i===a}" ${o?'disabled':''}`)}).join('')}</div><div class="bar">${btn('nocapa','Listo','b go')}</div></div>`;
+}
+function pintaCapa(){const y=capa?.elige!=null&&$('capa').firstChild?.scrollTop;$('capa').innerHTML=!capa?'':capa.elige!=null?elector():capa.r?`<div class="full"><div class="${capa.v?'':'voltea'}">${carta(capa.r,capa.quien,capa.el)}</div><div class="bar">${capa.ens?btn(capa.acc,capa.b,'b go')+btn(verTexto?'verfoto':'verrol',verTexto?'Volver a la foto':'Ver qué hace','plano'):barraCarta(capa.acc||'nocapa',capa.b||'Esconder',capa.el)}</div></div>`:`<div class="full"><h2 style="text-align:center">${capa.t}</h2><p style="text-align:center">${capa.p}</p>${capa.x}${btn('nocapa','Me quedo','plano')}</div>`;if(y)$('capa').firstChild.scrollTop=y}
 function muta(fn){S.H.push(JSON.stringify(S.G));if(S.H.length>40)S.H.shift();fn(S.G);pinta_(true)}
 function empezar(pl,net){
  S.G={pl,net:!!net,seed:azar(1e9),k:{},rev:true,txt:null,noche:0,fase:'',N:null,love:null,caldo:true,chupito:true,guard:null,yayo:false,alc:null,alcHecho:false,news:[],tiros:[],luego:'',votos:{},t:null,fin:null,_d:0};
@@ -69,11 +82,12 @@ async function entrar(code,name){
   const gente=orden(await colG(code).get()),mio=gente.find(p=>p.id===pid);
   if(gente.some(p=>p.id!==pid&&p.name.toLowerCase()===name.toLowerCase())){S.ocupado=false;S.msg=`Ya hay alguien que se llama ${name}. Ponte un mote.`;return pinta_()}
   if(gente.length>MAX&&!mio){S.ocupado=false;S.msg='El pueblo está lleno: ya sois 19.';return pinta_()}
-  let a=0;while(gente.some(p=>p.id!==pid&&p.a===a))a++;
+  const a=libre(gente,pid);
   await docP(code+'/gente/'+pid).set({name,at:mio?.at||Date.now(),a:mio?.a??a,visto:mio?.visto||0});
-  S.net={code,pid,name};S.nombre=name;S.ronda=0;S.G=null;S.cfg=null;S.v='sala';S.ocupado=false;conecta();
+  S.net={code,pid,name};S.nombre=name;S.ronda=0;S.G=null;S.cfg=null;S.v='sala';S.ocupado=false;if(!mio)capa={elige:'red'};conecta();
  }catch(e){S.ocupado=false;S.msg=fallo(e);db.cierra?.();pinta_()}
 }
+const libre=(l,pid)=>{const f=VECINOS.map((_,i)=>i).filter(i=>!l.some(p=>p.id!==pid&&p.a===i));return f[azar(f.length)]??0};
 async function limpia(){if(RED.db.conectada)return;try{const q=await RED.db.collection('partidas').where('t','<',Date.now()-2592e5).limit(10).get();for(const d of q.docs){for(const p of(await colG(d.id).get()).docs)await docP(d.id+'/gente/'+p.id).delete();await docP(d.id).delete()}}catch{}}
 const vistos=new Set();
 function conecta(){
@@ -84,7 +98,9 @@ const ENRED=['sala','reparto','sobre','mesa','espera','game','cargando'];
 function evalua(){
  if(!S.net||!ENRED.includes(S.v))return;const g=RED.g,antes=S.v+S.ronda+(g?.pub?.fase||'')+(g?.pub?.rev===false?1:'');
  if(!g||!yo()){if(RED.db.conectada&&!g){if(!evalua.t)evalua.t=setTimeout(()=>{evalua.t=0;if(S.net&&!RED.g){RED.g=null;evalua.ya=1;evalua();evalua.ya=0}},9000);if(!evalua.ya)return}const m=g?'Has salido de la partida.':'Esa partida ya no existe.';suelta();RED.db.cierra?.();S.net=null;S.G=null;S.v='home';S.msg=m;return pinta_(true)}
- if(g.estado==='sala'){S.v='sala';S.G=null;S.H=[]}
+ if(g.estado==='sala'){S.v='sala';S.G=null;S.H=[];const m=yo();if(RED.gente.some(p=>p.id<m.id&&p.a===m.a)&&evalua.a!==m.a+m.id){evalua.a=m.a+m.id;toast('Ese personaje ya lo tiene otra persona. Te ha tocado otro.');envia(docP(S.net.code+'/gente/'+m.id).update({a:libre(RED.gente,m.id)}))}}
+ else if(capa?.elige)capa=null;
+ if(g.estado==='sala');
  else{
   if(S.ronda!==g.ronda){S.ronda=g.ronda;S.G=null;S.H=[];S.open=false;S.paso=g.cartas[S.net.pid]||soyNarr()?'reparto':'mesa';if(S.paso==='reparto')trasReparto(()=>{S.paso='sobre';evalua()})}
   if(S.paso==='reparto'){if(S.v==='reparto')return;S.v='reparto'}
@@ -202,11 +218,11 @@ const V={
  cargando:()=>`${top_('Volviendo al pueblo','dejar','Salir')}<main>${madera('Llamando al ayuntamiento…')}</main>`,
  sala:()=>{const g=RED.g,l=RED.gente,nr=l.find(p=>p.id===g.narr),soy=soyNarr(),n=l.length-(nr?1:0),falta=MIN-n;
   return`${top_(esc(g.pueblo||'Plaza del pueblo'),'salirred')}<main class="sala"><div class="placa"><span>Código<br>para entrar</span><b>${esc(S.net.code)}</b>${btn('copiared',window.claude?.use?'Copiar':'Invitar')}</div>
-  <div class="escena">${PLAZA}${gentio(l.map(p=>({...p,nuevo:!vistos.has(p.id),i:p.id===g.narr?'Narrador':p.id===S.net.pid?'Tú':'',b:soy&&p.id!==S.net.pid?btn('echafuera','×','kick',`data-i="${esc(p.id)}" aria-label="Quitar a ${esc(p.name)}"`):''})))}</div>
+  <div class="escena">${PLAZA}${gentio(l.map(p=>({...p,nuevo:!vistos.has(p.id),i:p.id===g.narr?'Narrador':p.id===S.net.pid?'Tú':'',b:p.id===S.net.pid?btn('cambiame','Cambiar','cambia'):soy?btn('echafuera','×','kick',`data-i="${esc(p.id)}" aria-label="Quitar a ${esc(p.name)}"`):''})))}</div>
   ${soy?`<div class="abajo">${panelCfg(n)}</div>`:''}</main>
   <div class="bar"><div class="madera fina"><h3>${soy?'Tú eres el narrador':nr?`El narrador es ${esc(nr.name)}`:'Se busca narrador'}</h3><p>${falta>0?`Ya sois ${n}. ${falta===1?'Falta 1 vecino':`Faltan ${falta} vecinos`} para empezar.`:!nr?`Ya sois ${l.length}. No juega, pero lo sabe todo.`:soy?`Sois ${n}. Los papeles, más abajo.`:'Repartirá los sobres tras el almuerzo.'}</p></div>
   ${soy?btn('repartired',n<MIN?'Esperando vecinos…':n>MAX?'Sobra gente: máximo 18':'Repartir los sobres','b go',n>=MIN&&n<=MAX&&cfgOk(n,cfg())?'':'disabled')+btn('nonarro','Dejar de ser narrador','plano'):nr?'':btn('narro','Yo seré el narrador','b go')}</div>`},
- reparto:()=>{const l=S.net?RED.g.orden.map(id=>({name:nomId(id),a:RED.g.avs[id]})):S.names.map((name,a)=>({name,a}));
+ reparto:()=>{const l=S.net?RED.g.orden.map(id=>({name:nomId(id),a:RED.g.avs[id]})):caras().map((a,i)=>({name:S.names[i],a}));
   return`<main class="sala" style="padding-top:20px">${madera('Reparto de sobres','El ayuntamiento abre la ventanilla. Milagro.')}<div class="escena">${PLAZA}${vuelo(l.length)}${gentio(l)}</div></main>`},
  sobre:()=>{const r=S.open&&rolR(S.net.pid);return S.open?`<main style="padding-top:16px"><div class="voltea">${carta(r)}</div></main><div class="bar">${barraCarta('visto','Entendido, guardar el sobre')}</div>`:
   `<main style="padding-top:22px">${madera('Abre tu sobre del ayuntamiento')}<div class="grande" style="animation-delay:.1s">${sobre('Para '+esc(S.net.name))}</div>${dice(esc(brYo('sobre')))}${nota('Ábrelo sin que mire nadie. Ni tu madre.')}</main>`},
@@ -232,14 +248,14 @@ const V={
   return`${top_(S.mode==='uno'?'Un solo teléfono':'Sin conexión','cuento','Volver')}<main>${madera('¿Quién vive en '+esc(S.pueblo||'el pueblo')+'?')}
   <form class="row" id="fn"><input class="f" id="name" maxlength="14" placeholder="Nombre" aria-label="Nombre del jugador" autocomplete="off" enterkeyhint="done"><button class="b go" style="width:auto;min-height:54px">Añadir</button></form>
   ${S.msg?`<p class="err">${esc(S.msg)}</p>`:''}
-  <div class="fichas">${S.names.map((x,i)=>btn('quita',`${av(i)}${esc(x)} ×`,'av',`data-i="${i}" aria-label="Quitar a ${esc(x)}"`)).join('')}</div>
+  ${n?`<div class="plaza caras">${caras().map((a,i)=>`<div class="vec">${btn('quita','×','kick',`data-i="${i}" aria-label="Quitar a ${esc(S.names[i])}"`)}${S.mode==='uno'?btn('cara',`${av(a)}<span>${esc(S.names[i])}</span><i>Cambiar</i>`,'traje',`data-i="${i}" aria-label="Cambiar el personaje de ${esc(S.names[i])}"`):`${av(a)}<span>${esc(S.names[i])}</span>`}</div>`).join('')}</div>`:''}
   ${S.narr?nota(`Narra ${esc(S.narr)}: se queda con este móvil y no recibe sobre.`):dice(n?'El narrador no se apunta. ¿No sabéis quién narra? Apuntaos todos y que decida la suerte.':'Apunta a los jugadores en el orden en que estáis sentados. El narrador no se apunta.')}
   ${n>MIN&&!S.narr?btn('sorteo','Sortear el narrador'):S.narr?btn('devuelve',`Que ${esc(S.narr)} juegue`,'plano'):''}${panelCfg(n)}</main>
   <div class="bar">${btn('repartir',n<MIN?`Faltan ${MIN-n} jugadores`:'Repartir los sobres','b go',ok?'':'disabled')}</div>`},
  codigo:()=>`${top_('Sin conexión','atras','Atrás')}<main>${madera('Que todos pongan este código')}<div class="papel"><div class="codigo" style="font-size:clamp(38px,12vw,56px)">${pinta(S.join.code)}</div></div>${dice('Lo escriben en la portada y luego cada uno toca su número. Díselos en voz alta:')}<div class="papel lista">${S.names.map((x,i)=>`<div><h2 style="width:40px">${i+1}</h2>${av(i)}<b>${esc(x)}</b></div>`).join('')}</div></main><div class="bar">${btn('jugar','Todos tienen carta: empezar','b go')}</div>`,
  numero:()=>`${top_(pinta(S.join.code),'home','Volver')}<main>${madera('¿Qué número te ha dado el narrador?')}${nota('Elige bien: este móvil solo puede abrir un sobre en cada partida.')}<div class="picks">${Array.from({length:S.join.n},(_,i)=>btn('num',`${av(i)}<span style="font-size:22px">${i+1}</span>`,'vec'+(S.seat===i?' on':''),`data-i="${i}"`)).join('')}</div></main><div class="bar">${btn('coger',S.seat==null?'Toca tu número':`Soy el ${S.seat+1}, dame mi sobre`,'b go',S.seat==null?'disabled':'')}</div>`,
  micarta:()=>`${top_('Jugador '+(S.seat+1))}<main>${S.open?`<div class="voltea">${carta(rolU(S.seat))}</div>`:madera('Abre tu sobre del ayuntamiento')+sobre('Para el vecino '+(S.seat+1))+dice('Aquí descubrirás tu función en el pueblo. No se admiten reclamaciones ni sobornos de menos de 50 euros.')}</main>${S.open?`<div class="bar">${barraCarta('cerrar','Esconder mi carta')}</div>`:''}`,
- pasar:()=>{const i=S.pass,x=esc(S.names[i]);return`${top_(`Sobre ${i+1} de ${S.names.length}`,'atras','Atrás')}<main>${S.open?`<div class="voltea">${carta(rolU(i))}</div>`:`<div class="row madera" style="justify-content:center">${av(i).replace('<svg','<svg style="width:64px;flex:none"')}<h2>Pásale el móvil a ${x}</h2></div>`+sobre('Para '+x)+dice(esc(broma('sobre',i,S.join.code)))+nota('Los demás, a mirar al techo.')}</main>${S.open?`<div class="bar">${barraCarta('siguiente',i+1<S.names.length?'Visto, esconder y pasar':'Visto, esconder')}</div>`:''}`},
+ pasar:()=>{const i=S.pass,x=esc(S.names[i]);return`${top_(`Sobre ${i+1} de ${S.names.length}`,'atras','Atrás')}<main>${S.open?`<div class="voltea">${carta(rolU(i))}</div>`:`<div class="row madera" style="justify-content:center">${av(caras()[i]).replace('<svg','<svg style="width:64px;flex:none"')}<h2>Pásale el móvil a ${x}</h2></div>`+sobre('Para '+x)+dice(esc(broma('sobre',i,S.join.code)))+nota('Los demás, a mirar al techo.')}</main>${S.open?`<div class="bar">${barraCarta('siguiente',i+1<S.names.length?'Visto, esconder y pasar':'Visto, esconder')}</div>`:''}`},
  alnarrador:()=>`${top_('Sobres repartidos','atras','Atrás')}<main>${hero('alcalde',`Dadle el móvil ${S.narr?'a '+esc(S.narr):'al narrador'}`)}${lee('Todos tenéis ya vuestra carta. Acordaos de quién sois y no se lo digáis a nadie.')}${nota('A partir de aquí el móvil enseña los papeles de todos.')}</main><div class="bar">${btn('jugar','Soy el narrador, empezar','b go')}</div>`,
  album:()=>`${top_('Modo desarrollador','home','Volver')}<main><div class="papel"><h2>Ver una partida rápida</h2><p>Unos vecinos inventados juegan solos de principio a fin. Tú solo miras.</p><div class="row"><b class="f">Jugadores</b>${btn('devn','−','b redondo','data-d="-1" aria-label="Un jugador menos"')}<b>${DEV.n}</b>${btn('devn','+','b redondo','data-d="1" aria-label="Un jugador más"')}</div><p>${DEV.n>=14?'Salen todos los personajes.':'Con 14 o más salen todos los personajes.'}</p><b>¿A qué velocidad la ves?</b><div class="vels">${VELS.map(([v,t])=>btn('devvel',t,'b'+(DEV.vel===v?' on':''),`data-v="${v}" aria-pressed="${DEV.vel===v}"`)).join('')}</div>${btn('devini','Empezar la partida rápida','b go')}</div>
   ${madera('Todas las ilustraciones','Toca una carta para verla entera')}<div class="album">${[...Object.keys(R).filter(r=>r!=='cazurro'&&r!=='lobo').map(r=>[r,R[r].n]),...MOTES.lobo.map(x=>[x[1],x[0]]),...MOTES.cazurro.map(x=>[x[1],x[0]])].map(([f,n])=>btn('vercarta',naipe(f,n),'',`data-r="${f}" data-n="${n}" aria-label="${n}"`)).join('')}<div>${naipe('alcalde','El Alcalde')}</div></div>
@@ -287,7 +303,9 @@ const Acc={
  alinicio:()=>{suelta();RED.db?.cierra?.();ir('home')},
  dejar:async()=>{const n=S.net,s=soyNarr();if(n&&RED.db){try{if(s&&RED.g.estado==='sala')await docP(n.code).update({narr:null});await docP(n.code+'/gente/'+n.pid).delete()}catch{}}suelta();RED.db?.cierra?.();S.net=null;S.G=null;ir('home')},
  verrol:()=>cambiaCarta(true),verfoto:()=>cambiaCarta(false),nocapa:()=>{capa=null;verTexto=false;pintaCapa()},vercarta:d=>{verTexto=false;capa={r:{...R[d.r.split('-')[0]],...(d.n?{n:d.n}:{}),f:d.r},b:'Volver al álbum',el:1,quien:'Este es…'};pintaCapa()},
- quita:d=>{S.names.splice(d.i,1);cambiaN();pinta_()},
+ cambiame:()=>{capa={elige:'red'};pintaCapa()},cara:d=>{capa={elige:+d.i};pintaCapa()},
+ ponme:d=>{const i=+d.i;if(capa?.elige==='red')envia(docP(S.net.code+'/gente/'+S.net.pid).update({a:i}));else if(capa){S.caras={...S.caras,[S.names[capa.elige]]:i};pinta_()}},
+ quita:d=>{delete S.caras?.[S.names[d.i]];S.names.splice(d.i,1);cambiaN();pinta_()},
  sorteo:()=>{S.narr=S.names.splice(azar(S.names.length),1)[0];cambiaN();pinta_()},
  devuelve:()=>{if(S.names.length>=MAX)S.msg='Ya sois 18, el máximo.';else{S.names.push(S.narr);S.narr='';cambiaN()}pinta_()},
  lob:d=>editaCfg(c=>c.lobos=Math.max(1,Math.min(6,c.lobos+ +d.d))),esp:d=>editaCfg(c=>c.esp=c.esp.includes(d.r)?c.esp.filter(x=>x!==d.r):[...c.esp,d.r]),reco:()=>{S.cfg=null;pinta_()},
@@ -296,7 +314,7 @@ const Acc={
  coger:()=>{const k='silla-'+S.join.code;if(LS.get(k)==null)LS.set(k,S.seat);ir('micarta')},
  abrir:(d,b)=>{if(b.classList.contains('abre'))return;b.classList.add('abre');setTimeout(()=>{if(['sobre','pasar','micarta'].includes(S.v)){verTexto=false;S.open=true;pinta_(true)}},calma?50:1050/(DEV.on?DEV.vel:1))},cerrar:()=>{S.open=false;verTexto=false;pinta_(true)},
  siguiente:()=>{S.pass++;ir(S.pass<S.names.length?'pasar':'alnarrador')},
- jugar:()=>empezar(S.names.map((name,i)=>({name,av:i,role:S.join.cartas[i],alive:true}))),
+ jugar:()=>empezar(S.names.map((name,i)=>({name,av:caras()[i],role:S.join.cartas[i],alive:true}))),
  show:d=>{verTexto=false;capa={r:rolG(+d.i),b:'Tapar',el:1,quien:esc(P(+d.i).name)+(d.era?' era…':' es…')};pintaCapa()},
  ensenar:()=>{verTexto=false;capa={r:rolR(S.net.pid),b:'Ya me ha visto todo el pueblo',acc:'ensenado',el:1,ens:1,quien:esc(S.net.name)+' era…'};pintaCapa()},
  ensenado:()=>{capa=null;verTexto=false;envia(docP(S.net.code+'/gente/'+S.net.pid).update({ens:RED.g.ronda}));pinta_(true)},
