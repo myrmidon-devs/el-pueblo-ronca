@@ -51,3 +51,7 @@ La clave se crea la primera vez. Guárdala fuera del repositorio: las actualizac
 ## Publicar
 
 `main` lleva el código. La rama `gh-pages` lleva solo el juego terminado y un archivo `.nojekyll`.
+
+## Votación desde el móvil
+
+Cada jugador elige a alguien y pulsa «Enviar mi voto». El voto es definitivo. El móvil del narrador publica la lista de votos recibidos (`pub.voto.ya`) y así cada jugador ve el acuse de recibo.

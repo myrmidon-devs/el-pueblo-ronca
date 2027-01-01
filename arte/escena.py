@@ -390,23 +390,89 @@ def guarda_plaza():
 
 
 def letrero():
-    """El cartel con el nombre del pueblo; el nombre lo escribe el juego encima."""
-    E = Escena(136, 34)
+    """El cartel con el nombre del pueblo; las letras las pone el juego encima."""
+    E = Escena(136, 38)
     for x in (16, 117):
         for k in range(0, 6, 2):
             E.px(x + (k // 2) % 2, k, '#8a93a8', 2, 2)
-    E.pinta(E.rec(1, 5, 133, 27), '#5f3620', vol=.7)
-    E.pinta(E.rec(4, 8, 127, 21), '#8a5733', vol=.3, tex=.5, borde=False)
+    E.pinta(E.rec(1, 5, 133, 31), '#5f3620', vol=.7)
+    E.pinta(E.rec(4, 8, 127, 25), '#8a5733', vol=.3, tex=.5, borde=False)
     for y, a, b in ((17, 8, 50), (23, 84, 126), (26, 20, 60), (12, 96, 124)):   # vetas
         E.mezcla(E.rec(a, y, b - a, 1), (60, 32, 18), .25)
     for x in (5, 128):
-        for y in (9, 26):
+        for y in (9, 30):
             E.px(x, y, '#ffd35c', 2, 2)
-    t = 'AYUNTAMIENTO DE'
-    texto(E, 68 - ancho(t) // 2, 9, t, '#ffdc96')
     E.img().save('../img/letrero.png', optimize=True)
 
 
+def pozo(E, x, y):
+    E.sombra(E.eli(x, y + 1, 29, 6), .5)
+    for k in (x - 18, x + 18):
+        E.madera([(k, y - 16), (k, y - 48)], 3.4)
+    E.madera([(x - 20, y - 40), (x + 20, y - 40)], 3)
+    E.px(x + 22, y - 42, '#4a2b1c', 2, 7), E.px(x + 22, y - 36, '#4a2b1c', 5, 2)
+    E.px(x - 1, y - 39, '#d9c08a', 1, 14)
+    E.pinta(E.pol([(x - 5, y - 27), (x + 5, y - 27), (x + 4, y - 18), (x - 4, y - 18)]), '#a8703f'), E.px(x - 5, y - 24, '#6d7688', 10, 1)
+    E.pinta(E.eli(x, y - 17, 24, 5.6), '#b4b0b6')
+    E.pinta(E.eli(x, y - 17, 18.5, 3.6), '#233052', vol=.3)
+    m = E.cur([(x - 24, y - 16), (x - 23, y), (x, y + 4), (x + 23, y), (x + 24, y - 16), (x, y - 11)])
+    E.pinta(m, '#a39ea6'), E.adoquin(m, '#a8a3ac', 7.5, 4)
+    E.tejado(E.pol([(x - 28, y - 44), (x - 14, y - 62), (x + 14, y - 62), (x + 28, y - 44)]), '#a5402f', 4)
+    for k in (-26, 25):
+        E.mata(x + k, y + 2)
+
+
+def banco(E, x, y):
+    E.sombra(E.eli(x, y + 1, 31, 5), .5)
+    f = x + 26
+    E.pinta(E.rec(f - 1, y - 44, 3, 44), '#4c4a60'), E.pinta(E.rec(f - 4, y - 3, 9, 4), '#4c4a60')
+    E.emite(E.rec(f - 3, y - 55, 7, 9), '#ffc95a'), E.emite(E.rec(f - 1, y - 53, 3, 5), '#fff0b0')
+    E.pinta(E.pol([(f - 6, y - 55), (f + .5, y - 62), (f + 7, y - 55)]), '#4c4a60'), E.pinta(E.rec(f - 4, y - 46, 9, 2), '#4c4a60')
+    E.luz(f, y - 48, 60, .75)
+    for k in (x - 25, x + 13):
+        E.pinta(E.rec(k, y - 24, 3, 25), '#5a5870')
+    for k in (25, 18):
+        E.tablas(E.rec(x - 29, y - k, 48, 5), '#a8703f', 9)
+    E.tablas(E.rec(x - 30, y - 11, 50, 5), '#b87a45', 9)
+    # perro dormido
+    c = '#c98a4e'
+    E.pinta(E.eli(x - 7, y - 15, 13, 5.6), c), E.pinta(E.eli(x - 18, y - 14, 6.4, 5), c)
+    E.pinta(E.eli(x - 15, y - 14, 3, 4.4), '#8a5733', borde=False), E.pinta(E.eli(x - 23, y - 12, 3, 2.4), '#f0dcc0', borde=False)
+    E.px(x - 26, y - 14, '#241a2c', 2, 2), E.px(x - 21, y - 15, '#241a2c', 3, 1)
+    E.pinta(E.lin([(x + 4, y - 14), (x + 9, y - 11), (x + 3, y - 10)], 2.4), c)
+
+
+def barriles(E, x, y):
+    E.sombra(E.eli(x, y + 1, 30, 5.6), .5)
+
+    def barril(a, b, w=11, h=25):
+        m = E.cur([(a - w + 2, b - h), (a - w - 1, b - h / 2), (a - w + 2, b), (a, b + 2), (a + w - 2, b), (a + w + 1, b - h / 2), (a + w - 2, b - h)])
+        E.tablas(m, '#a0683a', 5)
+        for k in (h * .78, h * .24):
+            E.plano(m & E.rec(a - w - 2, b - k, 2 * w + 4, 2), '#565a72')
+        E.pinta(E.eli(a, b - h, w - 2, 3), '#7a4a2c')
+
+    def planta(a, b, cols):
+        for dx, dy in ((-6, 0), (0, -3), (6, 0), (-3, -5), (4, -6), (0, 1)):
+            E.pinta(E.eli(a + dx, b + dy, 5, 4), '#4f8a4a', borde=False)
+        for k, (dx, dy) in enumerate(((-7, -2), (-2, -8), (4, -7), (7, -1), (0, -2), (-4, -4))):
+            E.pinta(E.eli(a + dx, b + dy, 2.4, 2.2), cols[k % len(cols)], borde=False), E.px(a + dx, b + dy, '#fff0b0', 1, 1)
+    barril(x - 13, y - 5), planta(x - 13, y - 34, ['#f26a8a', '#ffd35c'])
+    barril(x + 8, y, 12, 26)
+    E.pinta(E.eli(x + 8, y - 27, 8, 2), '#3a6fa0', vol=.3)
+    E.pinta(E.pol([(x + 17, y - 11), (x + 32, y - 11), (x + 30, y + 1), (x + 19, y + 1)]), '#b5573a')
+    planta(x + 24, y - 14, ['#ffffff', '#f29ab0'])
+
+
+def adornos():
+    """Pozo, banco y barriles: el juego los pone en los huecos que deja la gente."""
+    E = Escena(216, 72)
+    pozo(E, 36, 65), banco(E, 108, 66), barriles(E, 180, 65)
+    E.iluminar((.66, .7, .88))
+    im = E.img(); im.save('../img/adornos.png', optimize=True)
+    f = Image.new('RGBA', im.size, (52, 60, 104, 255)); f.alpha_composite(im); f.resize((1296, 432), 0).save('/tmp/adornos.png')
+
+
 if __name__ == '__main__':
-    im = guarda_plaza(); letrero()
+    im = guarda_plaza(); letrero(), adornos()
     f = Image.new('RGBA', im.size, (14, 24, 48, 255)); f.alpha_composite(im); f.resize((960, im.height * 3), 0).save('/tmp/plaza.png')

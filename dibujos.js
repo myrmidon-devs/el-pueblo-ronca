@@ -28,9 +28,27 @@ const VILLA=im('pueblo',1024,1024)+[[326,790],[706,790],[504,966]].map(([x,y],i)
 const LUCES=`<defs><radialGradient id="luzF"><stop offset="0" stop-color="#ffd976" stop-opacity=".55"/><stop offset="1" stop-color="#ffc04a" stop-opacity="0"/></radialGradient><radialGradient id="luzL"><stop offset=".5" stop-color="#a9c4e8" stop-opacity=".42"/><stop offset="1" stop-color="#7ea2d8" stop-opacity="0"/></radialGradient></defs>`;
 const PORTADA=`<svg viewBox="0 0 1024 1024" class="villa" role="img" aria-label="Un pueblo dormido bajo la luna, con un chucho enorme asomado detrás de las montañas">${LUCES}${VILLA}<g class="lunaza"><circle cx="796" cy="194" r="212" fill="url(#luzL)"/>${im('luna',284,284,654,52)}</g><g class="zz">${im('pueblo-z',128,196,528,70)}</g></svg>`;
 const PUEBLO=lam('0 218 1024 662',LUCES+VILLA,'Un pueblo dormido, con un chucho enorme asomado a las montañas').replace('<svg','<svg class="villa"');
+/* Adornos de la plaza: 0 pozo, 1 banco con perro, 2 barriles con flores */
+const ADORNO=i=>`<svg class="ad" viewBox="${i*72} 0 72 72" aria-hidden="true">${im('adornos',216,72)}</svg>`;
 /* La plaza; si el pueblo tiene nombre, cuelga de la fachada en un letrero de madera */
-const lapiz=document.createElement('canvas').getContext('2d');
-const rotulo=n=>{lapiz.font='400 100px "Young Serif",Georgia,serif';const t=Math.min(14,11600/Math.max(1,lapiz.measureText(n).width)),y=180+t*.34;return im('letrero',136,34,92,158)+[['#2c1409',.9],['#fff0cc',0]].map(([c,d])=>`<text x="160" y="${y+d}" text-anchor="middle" font-family="Young Serif,Georgia,serif" font-size="${t}" fill="${c}">${esc(n)}</text>`).join('')};
+/* Letra de píxeles del letrero: cinco filas por signo; los acentos se ponen aparte */
+const LETRA=Object.fromEntries(`A 010 101 111 101 101|B 110 101 110 101 110|C 011 100 100 100 011|D 110 101 101 101 110|E 111 100 110 100 111|F 111 100 110 100 100|G 0111 1000 1011 1001 0111|H 101 101 111 101 101|I 111 010 010 010 111|J 001 001 001 101 010|K 1001 1010 1100 1010 1001|L 100 100 100 100 111|M 10001 11011 10101 10001 10001|N 1001 1101 1011 1001 1001|O 0110 1001 1001 1001 0110|P 110 101 110 100 100|Q 0110 1001 1001 1011 0111|R 110 101 110 101 101|S 011 100 010 001 110|T 111 010 010 010 010|U 101 101 101 101 111|V 101 101 101 101 010|W 10001 10001 10101 11011 10001|X 101 101 010 101 101|Y 101 101 010 010 010|Z 111 001 010 100 111|0 111 101 101 101 111|1 01 11 01 01 01|2 110 001 010 100 111|3 110 001 010 001 110|4 101 101 111 001 001|5 111 100 110 001 110|6 011 100 111 101 111|7 111 001 010 010 010|8 111 101 111 101 111|9 111 101 111 001 110|. 0 0 0 0 1|, 00 00 00 01 10|: 0 1 0 1 0|; 00 01 00 01 10|! 1 1 1 0 1|¡ 1 0 1 1 1|? 111 001 010 000 010|¿ 010 000 010 100 111|- 000 000 111 000 000|' 1 1 0 0 0|" 101 101 000 000 000|( 01 10 10 10 01|) 10 01 01 01 10|/ 001 001 010 100 100|& 0100 1010 0101 1010 0101|+ 000 010 111 010 000|º 11 11 00 11 00|ª 11 11 00 11 00|  00 00 00 00 00`.split('|').map(l=>[l[0],l.slice(2).split(' ')]));
+const TILDE={'\u0301':w=>[[w-2,1]],'\u0300':w=>[[w>3?1:0,1]],'\u0303':w=>[[0,w]],'\u0308':w=>[[0,1],[w-1,1]],'\u0302':w=>[[1,w-2]]};
+/* Devuelve el texto como un trazado de cuadraditos, o nada si trae algún signo que no está en la letra (un emoji, por ejemplo) */
+function pixeles(n){
+ let x=0,d='';
+ for(const c of n.toUpperCase().replace(/[’‘´`]/g,"'").replace(/[“”«»]/g,'"').normalize('NFD').replace(/C\u0327/g,'C')){
+  if(TILDE[c]){const w=pixeles.w;for(const[a,l]of TILDE[c](w))d+=`M${x-1-w+a} -2h${l}v1h-${l}z`;continue}
+  const g=LETRA[c];if(!g)return null;
+  g.forEach((f,y)=>{for(const m of f.matchAll(/1+/g))d+=`M${x+m.index} ${y}h${m[0].length}v1h-${m[0].length}z`});pixeles.w=g[0].length;x+=pixeles.w+1;
+ }
+ return{d,w:x-1};
+}
+const rotulo=n=>{
+ const pon=(t,y,e,c)=>{const x=160-t.w*e/2;return[['#2c1409',e*.5],[c,0]].map(([f,s])=>`<path transform="translate(${x} ${y+s}) scale(${e})" fill="${f}" d="${t.d}"/>`).join('')};
+ const t=pixeles(n.trim()),e=t&&Math.min(2,114/Math.max(1,t.w));
+ return im('letrero',136,38,92,158)+pon(pixeles('Ayuntamiento de'),167,1,'#ffdc96')+(t?pon(t,184.5-e*2.5,e,'#fff0cc'):`<text x="160" y="188" text-anchor="middle" font-family="Young Serif,Georgia,serif" font-size="${Math.min(12,200/n.length)}" fill="#fff0cc">${esc(n)}</text>`);
+};
 const PLAZA=n=>lam('0 0 320 355',im('plaza',320,355)+(n?rotulo(n):''),'La plaza de noche, con el ayuntamiento'+(n?' de '+esc(n):'')+', puestos con farolillos y una fuente');
 const AYTO=lam('76 12 168 196',im('plaza',320,355));
 const OFICINA=lam('0 0 300 215',im('oficina',300,215),'El alcalde atiende en la ventanilla de empadronamiento','xMidYMin slice');
