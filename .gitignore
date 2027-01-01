@@ -1,0 +1,4 @@
+dist
+*.pem
+*.apk
+__pycache__
