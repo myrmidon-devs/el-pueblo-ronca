@@ -3,7 +3,7 @@ import numpy as np
 from scipy import ndimage as nd
 from PIL import Image
 from pixel import Lienzo, rampa
-from escena import Escena, texto, ancho, plaza
+from escena import Escena, texto, ancho, guarda_plaza
 from escena import luna, cielo
 from chibi import Cel, NEG, T
 from vecindario import recorte
@@ -221,7 +221,7 @@ def icono():
 if __name__ == '__main__':
     dedo(), icono()
     b = oficina().convert('RGBA'); cielos(); astros(); sobre()
-    p = plaza().png('../img/plaza.png')
+    p = guarda_plaza().crop((0, 0, 320, 355))
     t = Image.new('RGBA', (300 * 2 + 320, 360), (18, 26, 54, 255))
     t.alpha_composite(b, (300, 0)), t.alpha_composite(p, (600, 0))
     for i, n in enumerate(('luna', 'sol', 'sobre', 'lacre', 'corazon')):

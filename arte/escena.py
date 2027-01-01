@@ -352,7 +352,10 @@ def tablon(E, x, y):
     E.tejado(E.pol([(x - 5, y - 34), (x + 18.5, y - 47), (x + 42, y - 34)]), '#a5402f', 4)
 
 
-def plaza(w=320, h=355):
+ALTO = 355                                                   # a partir de aquí, el empedrado va en suelo.png
+
+
+def plaza(w=320, h=ALTO + 480):
     E = Escena(w, h)
     y = 206
     E.adoquin(E.rec(0, y - 16, w, h), '#8b90a8')
@@ -365,6 +368,8 @@ def plaza(w=320, h=355):
     fuente(E, 42, y + 74), tablon(E, 262, y + 76)
     for k in ((8, y + 40), (312, y + 44), (90, y + 60), (228, y + 86), (6, y + 96)):
         E.mata(*k)
+    for k in ((22, 420), (290, 470), (60, 560), (262, 610), (14, 680), (300, 740), (150, 790)):
+        E.mata(*k)
     E.luz(160, y + 44, 170, .42)
     # gato
     x, q = 208, y + 60
@@ -374,14 +379,34 @@ def plaza(w=320, h=355):
     E.emite(E.rec(x + 2, q - 14, 1, 2) | E.rec(x + 6, q - 14, 1, 2), '#ffd35c')
     E.pinta(E.lin([(x - 7, q - 2), (x - 11, q - 6), (x - 9, q - 12)], 2.4), '#4a4460')
     E.iluminar()
-    a = E.a.astype(float)                                    # se funde con el suelo de la página
-    for k in range(60):
-        v = (k / 59) ** 1.5 * .8
-        a[h - 60 + k, :, :3] = a[h - 60 + k, :, :3] * (1 - v) + np.array([34, 44, 74]) * v
-    E.a = a.astype(np.uint8)
     return E
 
 
+def guarda_plaza():
+    im = plaza().img()
+    a = im.crop((0, 0, im.width, ALTO)); a.save('../img/plaza.png', optimize=True)
+    im.crop((0, ALTO, im.width, im.height)).convert('RGB').save('../img/suelo.png', optimize=True)
+    return im
+
+
+def letrero():
+    """El cartel con el nombre del pueblo; el nombre lo escribe el juego encima."""
+    E = Escena(136, 34)
+    for x in (16, 117):
+        for k in range(0, 6, 2):
+            E.px(x + (k // 2) % 2, k, '#8a93a8', 2, 2)
+    E.pinta(E.rec(1, 5, 133, 27), '#5f3620', vol=.7)
+    E.pinta(E.rec(4, 8, 127, 21), '#8a5733', vol=.3, tex=.5, borde=False)
+    for y, a, b in ((17, 8, 50), (23, 84, 126), (26, 20, 60), (12, 96, 124)):   # vetas
+        E.mezcla(E.rec(a, y, b - a, 1), (60, 32, 18), .25)
+    for x in (5, 128):
+        for y in (9, 26):
+            E.px(x, y, '#ffd35c', 2, 2)
+    t = 'AYUNTAMIENTO DE'
+    texto(E, 68 - ancho(t) // 2, 9, t, '#ffdc96')
+    E.img().save('../img/letrero.png', optimize=True)
+
+
 if __name__ == '__main__':
-    im = plaza().png('../img/plaza.png')
-    f = Image.new('RGBA', im.size, (14, 24, 48, 255)); f.alpha_composite(im); f.resize((960, 1065), 0).save('/tmp/plaza.png')
+    im = guarda_plaza(); letrero()
+    f = Image.new('RGBA', im.size, (14, 24, 48, 255)); f.alpha_composite(im); f.resize((960, im.height * 3), 0).save('/tmp/plaza.png')
