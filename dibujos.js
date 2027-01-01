@@ -28,7 +28,10 @@ const VILLA=im('pueblo',1024,1024)+[[326,790],[706,790],[504,966]].map(([x,y],i)
 const LUCES=`<defs><radialGradient id="luzF"><stop offset="0" stop-color="#ffd976" stop-opacity=".55"/><stop offset="1" stop-color="#ffc04a" stop-opacity="0"/></radialGradient><radialGradient id="luzL"><stop offset=".5" stop-color="#a9c4e8" stop-opacity=".42"/><stop offset="1" stop-color="#7ea2d8" stop-opacity="0"/></radialGradient></defs>`;
 const PORTADA=`<svg viewBox="0 0 1024 1024" class="villa" role="img" aria-label="Un pueblo dormido bajo la luna, con un chucho enorme asomado detrás de las montañas">${LUCES}${VILLA}<g class="lunaza"><circle cx="796" cy="194" r="212" fill="url(#luzL)"/>${im('luna',284,284,654,52)}</g><g class="zz">${im('pueblo-z',128,196,528,70)}</g></svg>`;
 const PUEBLO=lam('0 218 1024 662',LUCES+VILLA,'Un pueblo dormido, con un chucho enorme asomado a las montañas').replace('<svg','<svg class="villa"');
-const PLAZA=lam('0 0 320 355',im('plaza',320,355),'La plaza del pueblo de noche, con el ayuntamiento, puestos con farolillos y una fuente');
+/* La plaza; si el pueblo tiene nombre, cuelga de la fachada en un letrero de madera */
+const lapiz=document.createElement('canvas').getContext('2d');
+const rotulo=n=>{lapiz.font='400 100px "Young Serif",Georgia,serif';const t=Math.min(14,11600/Math.max(1,lapiz.measureText(n).width)),y=180+t*.34;return im('letrero',136,34,92,158)+[['#2c1409',.9],['#fff0cc',0]].map(([c,d])=>`<text x="160" y="${y+d}" text-anchor="middle" font-family="Young Serif,Georgia,serif" font-size="${t}" fill="${c}">${esc(n)}</text>`).join('')};
+const PLAZA=n=>lam('0 0 320 355',im('plaza',320,355)+(n?rotulo(n):''),'La plaza de noche, con el ayuntamiento'+(n?' de '+esc(n):'')+', puestos con farolillos y una fuente');
 const AYTO=lam('76 12 168 196',im('plaza',320,355));
 const OFICINA=lam('0 0 300 215',im('oficina',300,215),'El alcalde atiende en la ventanilla de empadronamiento','xMidYMin slice');
 const LUNA=im('luna',148,148,-74,-74),SOL=im('sol',166,166,-83,-83);
